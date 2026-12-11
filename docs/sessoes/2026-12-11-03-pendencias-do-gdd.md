@@ -1,7 +1,7 @@
 # Sessão 2026-12-11-03: Pendências do GDD v0.2 e da arquitetura
 
 - **Data:** 2026-12-11
-- **Situação:** aberta
+- **Situação:** encerrada
 - **Ramo:** `claude/zen-hamilton-ezyxij`
 - **Commit base:** `190926422ca3`
 - **Log anterior:** [2026-12-11-02 (conflito-com-o-ramo-principal)](2026-12-11-02-conflito-com-o-ramo-principal.md)
@@ -65,7 +65,7 @@ GDD.
 
 ## Em andamento
 
-- Encerrar a sessão.
+Nada.
 
 ## Decisões e porquês
 
@@ -148,15 +148,30 @@ GDD.
 
 ## Verificação
 
-<!-- preencher: em "Verificado", o que foi conferido, como e com que resultado (comando e contagem). Em "Não verificado", o que ficou sem conferir e por quê. -->
-
 **Verificado**
 
--
+- `uv run ruff check .`: "All checks passed!"; `uv run ruff format --check .`: 129 arquivos já
+  formatados.
+- `uv run pytest`: 2634 passaram e 3 foram pulados (grupo opcional `tabelas`), inclusive o teste
+  novo da chave `pasta/ termo:<rótulo>`.
+- `uv run python tools/verificar.py --base origin/main`: 18 verificações, 0 reprovações, 0 avisos.
+- `uv run python tools/dados_sensiveis.py docs/design`: "Nada encontrado (7 arquivos)" depois da
+  liberação; antes, 9 indícios.
+- `uv run python docs/design/simulacao/decisoes_lab.py` (semente 42) gerou
+  `decisoes_resultados.txt`; os números do GDD v0.3 e da análise foram copiados dessa saída e
+  conferidos contra ela.
+- A velhice esperada de 3,66 níveis da D-01 foi conferida à mão (soma das chances de sobreviver)
+  e bate com o lab.
 
 **Não verificado**
 
--
+- A META-05 (equilíbrio entre raças): o lab usa duelos 1v1 sem habilidades e com o melhor par de
+  atributos de cada raça, uma suposição; o número de verdade depende das habilidades.
+- Os fatos externos citados nas ADRs como "a conferir": cliente gRPC para o Godot e HTTP/2 em
+  Android e iOS (ADR 0021), serviços da Magalu Cloud (ADR 0018) e se a CC BY-NC 4.0 cobre marca
+  (ADR 0022). Nenhuma fonte foi lida nesta sessão.
+- A Lei 15.211/2025 e o guia da classificação indicativa (D-13): não lidos.
+- A integração contínua do PR desta sessão, que roda depois do envio.
 
 ## Problemas e lições
 
@@ -179,7 +194,23 @@ GDD.
 
 ## Pendências
 
-<!-- preencher: itens "- [ ] (responsável) ..." ou "- [ ] (agente) ...". A pergunta que espera decisão leva "(perguntar)" e é feita no começo da sessão seguinte. Escreva "Nenhuma." se não houver. -->
+- [ ] (responsável) Revisar e mesclar o PR desta sessão.
+- [ ] (responsável) Decidir a D-17, as regras da fusão de diários: ordem dos lotes, personagem
+  jogado em dois aparelhos, item gasto duas vezes, Level Up resolvido por um lote enquanto o outro
+  usava os atributos antigos (perguntar).
+- [ ] (agente) Ler, com a skill `pesquisar-com-fontes`, a Lei 15.211/2025 e o guia da
+  classificação indicativa, e levar à pessoa responsável a decisão final da D-13 (perguntar).
+- [ ] (agente) Antes do cliente de rede, conferir um cliente gRPC para o Godot (licença pela
+  ADR 0007, HTTP/2 em Android e iOS), como pede a ADR 0021.
+- [ ] (agente) Conferir com fontes os serviços de contêiner, PostgreSQL gerenciado e
+  armazenamento S3 da Magalu Cloud (ADR 0018).
+- [ ] (agente) Conferir no texto da CC BY-NC 4.0 se ela cobre direitos de marca e levar o
+  resultado à pessoa responsável (ADR 0022) (perguntar).
+- [ ] (responsável) O lore pede Silvanos longevos? Com a D-01, as quatro raças vivem o mesmo; um
+  ajuste racial precisa caber na META-07 (perguntar).
+- [ ] (responsável) Especificar as habilidades de profissão (GDD, Seção 10, item 7) e medir de
+  novo a META-05 com o simulador real.
+- [ ] (responsável) Ligar a proteção do ramo principal no servidor (pendência anterior).
 
 ## Como desfazer
 
@@ -191,4 +222,5 @@ git revert -m 1 <commit de merge desta sessão>
 
 Isso cria um commit de reversão. Nada do histórico é apagado.
 
-<!-- preencher: operações com efeito fora do repositório (publicar, enviar, gastar, apagar) e como reverter cada uma, ou "Nenhuma operação externa." -->
+Operação externa: a abertura do PR desta sessão no serviço de hospedagem, em rascunho. Para
+desfazer, a pessoa responsável fecha o PR sem mesclar.

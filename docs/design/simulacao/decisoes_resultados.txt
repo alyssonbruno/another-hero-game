@@ -1,0 +1,180 @@
+# decisoes_lab — opções das decisões pendentes do GDD v0.2 (valores MOCK)
+# Parte 1 — D-01: longevidade e morte (n = 5000 vidas por cenário)
+Colunas: marco médio | imortais | níveis vividos na velhice (média, p90, máx)
+         | nível da morte (média) | cotas de filho (média, 0 cotas)
+
+## v0.1 (atual)
+  teto VIT 1                     marco   54.9 | imortais   0.00% | velhice  1.41    2   12 | morte   56.3 | cotas  8.98 ( 0.20% sem)
+  teto VIT 2                     marco  105.5 | imortais  72.84% | velhice  3.45    7   23 | morte   79.9 | cotas 19.11 ( 0.00% sem)
+  teto VIT 1 + VIT-chave M=1000  marco   91.7 | imortais  36.36% | velhice  4.26    9   34 | morte   92.4 | cotas 16.35 ( 0.00% sem)
+  teto VIT 2 + VIT-chave M=1000  marco  153.7 | imortais 100.00% | velhice     —    —    — | morte      — | cotas 28.75 ( 0.00% sem)
+
+## (a) Longevidade separada
+  teto VIT 1                     marco   57.4 | imortais   0.00% | velhice  3.64    6   10 | morte   61.0 | cotas  9.47 ( 0.00% sem)
+  teto VIT 2                     marco   57.9 | imortais   0.00% | velhice  3.64    6   10 | morte   61.5 | cotas  9.58 ( 0.00% sem)
+  teto VIT 1 + VIT-chave M=1000  marco   57.8 | imortais   0.00% | velhice  3.63    6   10 | morte   61.4 | cotas  9.56 ( 0.00% sem)
+  teto VIT 2 + VIT-chave M=1000  marco   57.5 | imortais   0.00% | velhice  3.69    6    9 | morte   61.2 | cotas  9.50 ( 0.00% sem)
+
+## (b) risco crescente
+  teto VIT 1                     marco   54.7 | imortais   0.00% | velhice  2.92    5    7 | morte   57.6 | cotas  8.94 ( 0.18% sem)
+  teto VIT 2                     marco  104.8 | imortais   0.00% | velhice  3.75    6   11 | morte  108.5 | cotas 18.96 ( 0.02% sem)
+  teto VIT 1 + VIT-chave M=1000  marco   91.6 | imortais   0.00% | velhice  3.56    6    9 | morte   95.2 | cotas 16.32 ( 0.00% sem)
+  teto VIT 2 + VIT-chave M=1000  marco  153.3 | imortais   0.00% | velhice  4.88    8   14 | morte  158.2 | cotas 28.66 ( 0.00% sem)
+
+## (c) normalização racial
+  teto VIT 1                     marco   54.9 | imortais   0.00% | velhice  1.44    2    9 | morte   56.4 | cotas  8.98 ( 0.10% sem)
+  teto VIT 2                     marco   52.5 | imortais   0.00% | velhice  1.39    2   13 | morte   53.9 | cotas  8.50 ( 0.02% sem)
+  teto VIT 1 + VIT-chave M=1000  marco   91.7 | imortais  36.12% | velhice  4.16    9   25 | morte   92.3 | cotas 16.35 ( 0.00% sem)
+  teto VIT 2 + VIT-chave M=1000  marco   76.9 | imortais   0.08% | velhice  2.80    6   28 | morte   79.7 | cotas 13.38 ( 0.00% sem)
+
+## (b+c) passo 100
+  teto VIT 1                     marco   57.2 | imortais   0.00% | velhice  3.66    6   10 | morte   60.9 | cotas  9.44 ( 0.00% sem)
+  teto VIT 2                     marco   56.0 | imortais   0.00% | velhice  3.70    6   10 | morte   59.7 | cotas  9.50 ( 0.00% sem)
+  teto VIT 1 + VIT-chave M=1000  marco   75.8 | imortais   0.00% | velhice  3.68    6   10 | morte   79.5 | cotas 13.17 ( 0.00% sem)
+  teto VIT 2 + VIT-chave M=1000  marco   68.0 | imortais   0.00% | velhice  3.63    6   10 | morte   71.6 | cotas 11.89 ( 0.00% sem)
+
+## (b+c) passo 50
+  teto VIT 1                     marco   57.6 | imortais   0.00% | velhice  5.33    9   15 | morte   62.9 | cotas  9.52 ( 0.00% sem)
+  teto VIT 2                     marco   56.0 | imortais   0.00% | velhice  5.29    9   15 | morte   61.3 | cotas  9.49 ( 0.00% sem)
+  teto VIT 1 + VIT-chave M=1000  marco   75.9 | imortais   0.00% | velhice  5.32    9   15 | morte   81.3 | cotas 13.19 ( 0.00% sem)
+  teto VIT 2 + VIT-chave M=1000  marco   68.1 | imortais   0.00% | velhice  5.25    9   15 | morte   73.4 | cotas 11.93 ( 0.00% sem)
+
+# Parte 2 — META-04: evolução da Sorte
+Chance EXATA de terminar com Sorte >= 500‰ / >= 800‰ / = 900‰ depois de L Level Ups
+
+## Tabela atual (8.4)
+  Level Ups esperados de 100‰ a 900‰: 1,364
+  início 100‰,  40 Level Ups: >=500  76.98% | >=800   0.120% | =900   0.0007%
+  início 100‰,  60 Level Ups: >=500  93.06% | >=800   0.710% | =900   0.0076%
+  início 100‰,  80 Level Ups: >=500  97.97% | >=800   2.083% | =900   0.0330%
+  início 100‰, 120 Level Ups: >=500  99.83% | >=800   7.399% | =900   0.2052%
+  início 400‰,  40 Level Ups: >=500  91.58% | >=800   0.403% | =900   0.0033%
+  início 400‰,  60 Level Ups: >=500  97.56% | >=800   1.503% | =900   0.0202%
+  início 400‰,  80 Level Ups: >=500  99.29% | >=800   3.492% | =900   0.0669%
+  início 400‰, 120 Level Ups: >=500  99.94% | >=800   9.900% | =900   0.3152%
+
+## Tabela metade (1/2^d)
+  Level Ups esperados de 100‰ a 900‰: 510
+  início 100‰,  40 Level Ups: >=500  78.22% | >=800   0.297% | =900   0.0070%
+  início 100‰,  60 Level Ups: >=500  93.75% | >=800   1.682% | =900   0.0697%
+  início 100‰,  80 Level Ups: >=500  98.26% | >=800   4.714% | =900   0.2901%
+  início 100‰, 120 Level Ups: >=500  99.87% | >=800  15.305% | =900   1.6382%
+  início 400‰,  40 Level Ups: >=500  92.43% | >=800   0.976% | =900   0.0312%
+  início 400‰,  60 Level Ups: >=500  97.92% | >=800   3.470% | =900   0.1816%
+  início 400‰,  80 Level Ups: >=500  99.43% | >=800   7.692% | =900   0.5721%
+  início 400‰, 120 Level Ups: >=500  99.96% | >=800  19.910% | =900   2.4444%
+
+## Tabela linear (1/(4d))
+  Level Ups esperados de 100‰ a 900‰: 144
+  início 100‰,  40 Level Ups: >=500  58.95% | >=800   1.864% | =900   0.2978%
+  início 100‰,  60 Level Ups: >=500  84.96% | >=800  10.577% | =900   2.8552%
+  início 100‰,  80 Level Ups: >=500  95.17% | >=800  26.792% | =900  10.2850%
+  início 100‰, 120 Level Ups: >=500  99.58% | >=800  63.202% | =900  38.0581%
+  início 400‰,  40 Level Ups: >=500  92.43% | >=800  11.118% | =900   2.6621%
+  início 400‰,  60 Level Ups: >=500  97.92% | >=800  29.640% | =900  11.0204%
+  início 400‰,  80 Level Ups: >=500  99.43% | >=800  49.998% | =900  24.8734%
+  início 400‰, 120 Level Ups: >=500  99.96% | >=800  79.822% | =900  56.7125%
+
+## Tabela linear (1/(6d))
+  Level Ups esperados de 100‰ a 900‰: 216
+  início 100‰,  40 Level Ups: >=500  30.51% | >=800   0.241% | =900   0.0242%
+  início 100‰,  60 Level Ups: >=500  58.59% | >=800   1.986% | =900   0.3339%
+  início 100‰,  80 Level Ups: >=500  78.14% | >=800   6.906% | =900   1.6567%
+  início 100‰, 120 Level Ups: >=500  94.95% | >=800  26.886% | =900  10.4592%
+  início 400‰,  40 Level Ups: >=500  81.77% | >=800   3.411% | =900   0.5352%
+  início 400‰,  60 Level Ups: >=500  92.22% | >=800  11.270% | =900   2.7651%
+  início 400‰,  80 Level Ups: >=500  96.68% | >=800  23.009% | =900   7.6619%
+  início 400‰, 120 Level Ups: >=500  99.39% | >=800  49.886% | =900  24.9530%
+
+## Dinastias: Sorte inicial e final por geração (vida pelo modelo (b+c) passo 100)
+  Pareamento aleatório e pareamento seletivo (o melhor com o melhor).
+
+  Tabela atual (8.4), pareamento aleatório:
+    G1: início  100 fim  560 ≥800  0.90% 900 0.000%
+    G2: início  240 fim  563 ≥800  0.85% 900 0.000%
+    G3: início  241 fim  566 ≥800  1.10% 900 0.100%
+    G4: início  242 fim  567 ≥800  1.10% 900 0.000%
+    G5: início  245 fim  566 ≥800  1.20% 900 0.050%
+    G6: início  244 fim  563 ≥800  0.85% 900 0.000%
+
+  Tabela atual (8.4), pareamento seletivo:
+    G1: início  100 fim  556 ≥800  0.50% 900 0.000%
+    G2: início  255 fim  568 ≥800  0.85% 900 0.000%
+    G3: início  262 fim  568 ≥800  1.15% 900 0.100%
+    G4: início  262 fim  567 ≥800  0.90% 900 0.000%
+    G5: início  260 fim  568 ≥800  0.85% 900 0.000%
+    G6: início  261 fim  565 ≥800  0.75% 900 0.050%
+
+  Tabela metade (1/2^d), pareamento aleatório:
+    G1: início  100 fim  565 ≥800  1.65% 900 0.100%
+    G2: início  243 fim  581 ≥800  2.15% 900 0.150%
+    G3: início  253 fim  577 ≥800  2.35% 900 0.150%
+    G4: início  252 fim  576 ≥800  2.20% 900 0.000%
+    G5: início  250 fim  575 ≥800  2.00% 900 0.050%
+    G6: início  249 fim  577 ≥800  1.90% 900 0.050%
+
+  Tabela metade (1/2^d), pareamento seletivo:
+    G1: início  100 fim  569 ≥800  2.10% 900 0.100%
+    G2: início  260 fim  574 ≥800  2.00% 900 0.000%
+    G3: início  263 fim  576 ≥800  2.45% 900 0.150%
+    G4: início  264 fim  578 ≥800  2.15% 900 0.100%
+    G5: início  264 fim  578 ≥800  2.25% 900 0.150%
+    G6: início  264 fim  579 ≥800  2.25% 900 0.150%
+
+  Tabela linear (1/(4d)), pareamento aleatório:
+    G1: início  100 fim  583 ≥800 11.00% 900 3.400%
+    G2: início  254 fim  609 ≥800 14.80% 900 4.700%
+    G3: início  267 fim  621 ≥800 17.15% 900 4.850%
+    G4: início  272 fim  623 ≥800 17.70% 900 5.600%
+    G5: início  274 fim  625 ≥800 18.60% 900 5.600%
+    G6: início  276 fim  629 ≥800 18.75% 900 5.750%
+
+  Tabela linear (1/(4d)), pareamento seletivo:
+    G1: início  100 fim  577 ≥800 10.95% 900 3.050%
+    G2: início  264 fim  624 ≥800 17.70% 900 5.850%
+    G3: início  286 fim  630 ≥800 19.10% 900 6.200%
+    G4: início  290 fim  625 ≥800 17.25% 900 5.300%
+    G5: início  286 fim  629 ≥800 18.80% 900 6.000%
+    G6: início  288 fim  627 ≥800 18.70% 900 5.900%
+
+  Tabela linear (1/(6d)), pareamento aleatório:
+    G1: início  100 fim  483 ≥800  2.85% 900 0.700%
+    G2: início  204 fim  502 ≥800  2.95% 900 0.550%
+    G3: início  215 fim  513 ≥800  3.55% 900 0.800%
+    G4: início  219 fim  516 ≥800  3.85% 900 0.850%
+    G5: início  220 fim  516 ≥800  4.35% 900 0.600%
+    G6: início  222 fim  514 ≥800  4.10% 900 1.000%
+
+  Tabela linear (1/(6d)), pareamento seletivo:
+    G1: início  100 fim  477 ≥800  2.45% 900 0.250%
+    G2: início  214 fim  513 ≥800  3.95% 900 1.050%
+    G3: início  232 fim  519 ≥800  3.30% 900 0.800%
+    G4: início  234 fim  519 ≥800  4.30% 900 1.100%
+    G5: início  234 fim  519 ≥800  4.85% 900 1.050%
+    G6: início  234 fim  520 ≥800  3.75% 900 1.000%
+
+# Parte 3 — D-02: TTK (ações para derrubar, com esquivas) e vitória por raça
+
+## v0.1: dano PB*ATQ/(ATQ+RES), HP 20+10*VIT
+  nível   1: TTK mín  10.3 média  13.6 máx  20.6 | vitória: Silv 51.9% Serr 46.3% Terr 35.0% Fluv 66.8% | diferença 31.8 p.p.
+  nível  10: TTK mín  22.0 média  41.8 máx  87.5 | vitória: Silv 46.2% Serr 43.5% Terr 39.8% Fluv 70.5% | diferença 30.8 p.p.
+  nível  50: TTK mín  76.9 média 171.0 máx 391.0 | vitória: Silv 42.2% Serr 45.8% Terr 43.2% Fluv 68.7% | diferença 26.4 p.p.
+  nível 100: TTK mín 144.0 média 328.3 máx 757.1 | vitória: Silv 41.8% Serr 35.2% Terr 49.1% Fluv 73.9% | diferença 38.7 p.p.
+
+## (1) quadrático D=1, HP 10+10*VIT
+  nível   1: TTK mín   4.0 média   7.5 máx  15.1 | vitória: Silv 46.8% Serr 59.3% Terr 57.2% Fluv 36.7% | diferença 22.7 p.p.
+  nível  10: TTK mín   1.6 média   4.3 máx  11.4 | vitória: Silv 44.8% Serr 50.3% Terr 66.0% Fluv 38.8% | diferença 27.2 p.p.
+  nível  50: TTK mín   1.2 média   3.9 máx  11.4 | vitória: Silv 47.2% Serr 56.4% Terr 74.2% Fluv 22.2% | diferença 52.0 p.p.
+  nível 100: TTK mín   1.1 média   3.9 máx  11.8 | vitória: Silv 47.8% Serr 58.5% Terr 74.7% Fluv 19.1% | diferença 55.6 p.p.
+
+## (2) PoderBase 10+5*(nível-1), HP 20+10*VIT
+  nível   1: TTK mín  10.2 média  13.9 máx  21.7 | vitória: Silv 50.2% Serr 50.3% Terr 37.2% Fluv 62.3% | diferença 25.2 p.p.
+  nível  10: TTK mín   4.1 média   7.3 máx  13.4 | vitória: Silv 47.4% Serr 34.8% Terr 41.9% Fluv 75.8% | diferença 41.0 p.p.
+  nível  50: TTK mín   3.2 média   6.3 máx  12.3 | vitória: Silv 51.9% Serr 32.3% Terr 39.9% Fluv 75.8% | diferença 43.5 p.p.
+  nível 100: TTK mín   3.0 média   6.1 máx  12.2 | vitória: Silv 55.3% Serr 33.1% Terr 36.6% Fluv 75.0% | diferença 41.9 p.p.
+
+## (4) base por nível: X_ef = 3*nível + X (8 atributos); PB 10+5*(nível-1); HP 10+2*VIT_ef
+  nível   1: TTK mín   6.6 média   7.5 máx   8.5 | vitória: Silv 46.6% Serr 48.2% Terr 42.5% Fluv 62.8% | diferença 20.2 p.p.
+  nível  10: TTK mín   5.3 média   6.5 máx   7.5 | vitória: Silv 36.2% Serr 48.8% Terr 57.4% Fluv 57.5% | diferença 21.2 p.p.
+  nível  50: TTK mín   5.0 média   6.3 máx   7.3 | vitória: Silv 28.2% Serr 46.9% Terr 68.8% Fluv 56.1% | diferença 40.7 p.p.
+  nível 100: TTK mín   5.0 média   6.3 máx   7.3 | vitória: Silv 27.3% Serr 45.6% Terr 67.8% Fluv 59.3% | diferença 40.4 p.p.

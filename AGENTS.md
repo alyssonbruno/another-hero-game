@@ -19,6 +19,7 @@ próxima sessão, e o que está registrado aqui vale mais que a memória do agen
 | Como fazer uma tarefa | a skill da tabela abaixo |
 | O que fazer sem o uv (o gerenciador do ambiente Python) ou sem terminal | [`docs/processo/contornos.md`](docs/processo/contornos.md) |
 | Quem são os autores das ideias usadas aqui | [`CREDITOS.md`](CREDITOS.md) |
+| As regras do jogo (IDs `R-*`) e a arquitetura | [`docs/design/GDD.md`](docs/design/GDD.md) e [`docs/design/ARQUITETURA.md`](docs/design/ARQUITETURA.md) |
 
 ## Skills
 
@@ -92,6 +93,8 @@ uv run python tools/dados_sensiveis.py <arquivo>   # varre antes de ler ou de en
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
+uv run gdformat --check client && uv run gdlint client   # GDScript do cliente
+(cd server && gofmt -l . && go vet ./... && go test ./...)   # Go do servidor
 ```
 
 Sem o uv, troque `uv run python` por `python`. Sem terminal, siga o procedimento à mão. Os dois
@@ -109,6 +112,10 @@ tools/            ferramentas de sessão, de ADR, de índice, de verificação e
 tools/excecoes/   exceções das verificações, cada uma com o motivo
 tests/            testes das ferramentas e da própria estrutura
 tmp/ e saida/     entrada e saída locais, fora do git
+server/           o servidor do jogo, em Go (ADR 0014)
+client/           o cliente do jogo, em Godot (ADR 0014)
+docs/design/      GDD, guia de arquitetura e simulação de balanceamento
+compose.yaml      o banco de dados local; versões fixadas pela ADR 0016
 ```
 
 Ao criar uma pasta para o seu produto, acrescente-a a este mapa.

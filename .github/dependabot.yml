@@ -1,18 +1,26 @@
-# Atualização automática das dependências: uma vez por semana e agrupada. Sai um PR
-# para os pacotes do Python (pyproject.toml e uv.lock) e um para as ações da
-# integração contínua (.github/workflows/).
+# Atualização automática das dependências: uma vez por semana e agrupada por ecossistema.
+# Sai um PR para cada um: os pacotes do Python (pyproject.toml e uv.lock), as ações da
+# integração contínua (.github/workflows/), o módulo Go do servidor (server/go.mod) e a
+# imagem do banco de dados (compose.yaml).
+#
+# Nenhuma versão maior sobe por aqui (ADR 0016): cada ecossistema ignora
+# `version-update:semver-major`. A verificação `versoes` reprova, além disso, a troca de
+# linha do Go, do Godot e do PostgreSQL que chegar por qualquer outro caminho (um PR de
+# segurança, uma edição à mão). Trocar de linha é decisão da pessoa responsável, numa sessão.
 #
 # Cada PR destes é um aviso de que há versão nova, com a mudança já proposta. Ele não
 # chega pronto para o merge, por dois motivos:
 #   - os commits dele não trazem o rodapé `Sessao:`, que a verificação `commits` exige;
 #   - os arquivos requirements*.txt, gerados do uv.lock, ficam para trás.
 # Para aceitar a atualização, abra uma sessão, refaça a mudança no ramo dela (skill
-# `uv`), regenere os arquivos de requisitos (docs/processo/contornos.md) e rode os
-# testes. O PR automático se fecha sozinho quando a versão nova chega ao ramo principal.
+# `uv`, para o Python), regenere os arquivos de requisitos (docs/processo/contornos.md) e
+# rode as verificações e os testes. O PR automático se fecha sozinho quando a versão nova
+# chega ao ramo principal.
 #
-# O que este arquivo não atualiza: a versão do uv em .github/workflows/verificar.yml
-# (`UV_VERSAO`). Os ganchos do git são do próprio repositório (tools/ganchos.py) e
-# não têm versão de terceiros a atualizar.
+# O que este arquivo não atualiza: a versão do uv (`UV_VERSAO`, nos fluxos) e a do Godot
+# (`GODOT_VERSAO` e `GODOT_SHA512`, em .github/workflows/deploy.yml), que se atualizam à mão.
+# Os ganchos do git são do próprio repositório (tools/ganchos.py) e não têm versão de
+# terceiros a atualizar.
 
 version: 2
 updates:
@@ -22,6 +30,9 @@ updates:
       interval: weekly
     commit-message:
       prefix: build
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       python:
         patterns: ["*"]
@@ -32,6 +43,35 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       acoes:
+        patterns: ["*"]
+
+  - package-ecosystem: gomod
+    directory: /server
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      go:
+        patterns: ["*"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      imagens:
         patterns: ["*"]

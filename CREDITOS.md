@@ -124,10 +124,16 @@ outra origem. O link de cada nome leva à página do pacote ou do projeto.
 | Bitstream Vera, fontes que acompanham o [reportlab](https://pypi.org/project/reportlab/) | Bitstream, Inc., segundo o aviso de copyright das fontes | Fonte embutida nos PDF gerados | Bitstream Vera Fonts Copyright, permissiva |
 | [markdown-it-py](https://pypi.org/project/markdown-it-py/) | Chris Sewell | Ler o Markdown em tokens, para gerar PDF | MIT |
 | [PyYAML](https://pypi.org/project/PyYAML/) | Kirill Simonov | Ler o cabeçalho YAML das skills | MIT |
+| [Go](https://go.dev/) | The Go Authors, segundo o aviso de copyright da licença | Linguagem e ferramentas do servidor do jogo ([ADR 0014](docs/adr/0014-servidor-em-go-e-cliente-em-godot.md)). Conferido em 11 de dezembro de 2026, no arquivo de licença da distribuição | BSD-3-Clause |
+| [Godot Engine](https://godotengine.org/) | Não conferidos | Motor do cliente do jogo (ADR 0014). Conferido em 11 de dezembro de 2026, na descrição do pacote oficial | MIT |
+| [PostgreSQL](https://www.postgresql.org/) | The PostgreSQL Global Development Group e The Regents of the University of California, segundo o aviso de copyright da licença | Banco de dados do servidor, no desenvolvimento local (`compose.yaml`). Conferido em 11 de dezembro de 2026, na [página da licença](https://www.postgresql.org/about/licence/) | PostgreSQL License, parecida com a BSD e a MIT |
+| [gdtoolkit](https://pypi.org/project/gdtoolkit/) | Pawel Lampe | Formatação e lint do GDScript do cliente (`gdformat`, `gdlint`). Conferido em 11 de dezembro de 2026 | MIT |
 
 Esses pacotes instalam outros, que o `uv.lock` lista:
 
 - com o reportlab e o markdown-it-py: pillow (MIT-CMU), charset-normalizer (MIT) e mdurl (MIT);
+- com o gdtoolkit: lark (MIT), docopt-ng (MIT), radon (MIT), mando (MIT), six (MIT), regex
+  (Apache-2.0 AND CNRI-Python), setuptools (MIT) e colorama (BSD);
 - com o pytest: iniconfig (MIT), packaging (Apache-2.0 OR BSD-2-Clause), pluggy (MIT), pygments
   (BSD-2-Clause) e, no Windows, colorama (BSD);
 - com o pdfplumber: pdfminer.six (MIT), pypdfium2 (BSD-3-Clause, Apache-2.0 e as licenças das

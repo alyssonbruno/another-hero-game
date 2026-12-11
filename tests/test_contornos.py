@@ -282,7 +282,8 @@ def test_o_instalador_dos_ganchos_roda_com_python_puro(tmp_path: Path) -> None:
 
 
 def test_integracao_continua_tem_trabalho_sem_o_uv() -> None:
-    arquivo = RAIZ / ".github" / "workflows" / "verificar.yml"
+    # Os testes sem o uv são verificação pesada e moram no fluxo de deploy (ADR 0015).
+    arquivo = RAIZ / ".github" / "workflows" / "deploy.yml"
     if not arquivo.is_file():
         pytest.skip("o fluxo de integração contínua ainda não existe")
     yaml = pytest.importorskip("yaml")

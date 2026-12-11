@@ -22,6 +22,8 @@ dependencies = [
 [dependency-groups]
 # Instalado por padrão pelo `uv sync`.
 dev = [
+    # Formatação e lint do GDScript do cliente (gdformat, gdlint): ADR 0014 e ADR 0015.
+    "gdtoolkit>=4.5,<5",
     "pytest>=8,<10",
     "ruff>=0.9",
 ]
@@ -62,6 +64,10 @@ marcas_que_desligam_a_ci = [
 # Teto do tamanho de um arquivo do repositório, em KB (verificação `formato`): arquivo
 # grande pesa em todo clone, para sempre.
 arquivo_grande_max_kb = 500
+# Linha de versão aceita de cada ferramenta do jogo, como `ferramenta=linha` (ADR 0016). A
+# verificação `versoes` reprova a versão fixada fora da linha. Trocar de linha é decisão da
+# pessoa responsável, numa sessão, com o plano de migração no log.
+linhas_de_versao = ["go=1.27", "godot=4.7", "postgres=18"]
 # Tipos aceitos na primeira linha da mensagem de commit.
 tipos_de_commit = [
     "feat", "fix", "docs", "chore", "refactor", "test", "ci", "build", "perf", "style", "revert",

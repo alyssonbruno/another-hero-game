@@ -1,8 +1,8 @@
 # Guia de Arquitetura Básica — Projeto RPG Mobile
 
-> **Versão:** 0.2 (rascunho revisado) — 11/12/2026
-> **Referência de design:** [GDD](GDD.md) v0.2 (os IDs `R-XXX-nn` citados aqui estão definidos lá).
-> **Decisões já registradas:** [ADR 0014](../adr/0014-servidor-em-go-e-cliente-em-godot.md) (pilha e pastas), [ADR 0015](../adr/0015-verificacoes-leves-no-pr-e-pesadas-no-deploy.md) (verificações no PR e no deploy) e [ADR 0016](../adr/0016-versoes-fixadas-e-sem-subida-automatica-de-versao-maior.md) (versões fixadas). As dúvidas A1–A5 da Seção 8 continuam abertas.
+> **Versão:** 0.3 (dúvidas A1–A5 decididas) — 11/12/2026
+> **Referência de design:** [GDD](GDD.md) v0.3 (os IDs `R-XXX-nn` citados aqui estão definidos lá).
+> **Decisões já registradas:** [ADR 0014](../adr/0014-servidor-em-go-e-cliente-em-godot.md) (pilha e pastas), [ADR 0015](../adr/0015-verificacoes-leves-no-pr-e-pesadas-no-deploy.md) (verificações no PR e no deploy) e [ADR 0016](../adr/0016-versoes-fixadas-e-sem-subida-automatica-de-versao-maior.md) (versões fixadas). As dúvidas A1–A5 da Seção 8 foram decididas na sessão 2026-12-11-03: [ADR 0017](../adr/0017-simulador-duplo-em-gdscript-e-go-com-vetores-ouro.md) (simulador), [ADR 0018](../adr/0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md) (hospedagem), [ADR 0019](../adr/0019-arte-e-som-gerados-no-desenvolvimento-com-curadoria.md) (quando gerar arte e som), [ADR 0020](../adr/0020-audio-gerado-no-gcp.md) (áudio) e [ADR 0021](../adr/0021-comunicacao-por-grpc-com-protobuf.md) (protocolo); a licença dos assets está na [ADR 0022](../adr/0022-assets-nome-e-marca-sob-cc-by-nc-4-0.md).
 
 ## Histórico de versões
 
@@ -10,6 +10,7 @@
 |---|---|
 | 0.1 | Versão original. |
 | 0.2 | 1. Fatos sobre tecnologias conferidos e corrigidos (Nano Banana 3, Lyria, licença do AudioGen, versão do Godot, API alvo do Android). 2. Antifraude ampliado: semente de encontros, relógio do servidor, janela única, `sim_version`, idempotência. 3. HMAC no cliente removido. 4. Armadilhas de determinismo entre Godot e Go. 5. Esboço do modelo de dados. 6. Segredos e licenças. 7. Checklist de lançamento. 8. Dúvidas A1–A5 com **recomendação** (a decisão continua com o autor). |
+| 0.3 | A1–A5 decididas pelo autor (ADRs 0017 a 0021): hospedagem portável entre AWS e Magalu Cloud no lugar do GCP; gRPC com protobuf no lugar de REST e JSON; todo o áudio gerado no GCP. Janela offline por aparelho, com fusão de diários (GDD R-SYNC-03). |
 
 ---
 
@@ -18,18 +19,19 @@
 | Pilar | Tecnologia | Versão / observação |
 |---|---|---|
 | Cliente mobile | **Godot Engine** (GDScript) | Linha 4.7, fixada em 4.7.2 (ADR 0016). A 4.8 estava em release candidate em dez/2026. |
-| Servidor autoritativo | **Go** | Linha 1.27, fixada em `server/go.mod` (ADR 0016). Banco PostgreSQL na linha 18, em `compose.yaml` para o desenvolvimento local (a hospedagem depende da A2) |
+| Servidor autoritativo | **Go** | Linha 1.27, fixada em `server/go.mod` (ADR 0016). Banco PostgreSQL na linha 18, em `compose.yaml` para o desenvolvimento local; em produção, PostgreSQL gerenciado ([ADR 0018](../adr/0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md)) |
 | Arte 2D | **Nano Banana** (família Gemini Image) | Nano Banana 3 lançado em 08/12/2026: fundo transparente, camadas, SynthID + C2PA. Recursos novos na API v1beta; preço ainda não publicado |
 | Música | **Lyria** | Lyria 3.5 (preview, Gemini API/AI Studio); no Vertex AI: Lyria 3 e Lyria 3 Pro (preview). Saída em MP3 |
 | Voz | Cloud Text-to-Speech (Chirp 3 HD / Gemini-TTS) | Interjeições, NPCs, narração de tutorial |
-| SFX | Ver A4 | **AudioGen descartado** (pesos não comerciais) |
-| Infra | GCP (Cloud Run + Cloud Storage + Postgres) | Ver A2 |
+| SFX | **Stable Audio Open Small** numa máquina do GCP, síntese procedural e bancos CC0 | [ADR 0020](../adr/0020-audio-gerado-no-gcp.md); **AudioGen descartado** (pesos não comerciais) |
+| Infra do servidor | **AWS ou Magalu Cloud**, portável: contêiner + PostgreSQL gerenciado, sem serviço exclusivo | [ADR 0018](../adr/0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md). O GCP fica só no pipeline de áudio ([ADR 0020](../adr/0020-audio-gerado-no-gcp.md)) |
+| Protocolo | **gRPC com protobuf** | [ADR 0021](../adr/0021-comunicacao-por-grpc-com-protobuf.md); contrato em `server/api/proto/` |
 
 ```
 +-----------------------------------------------------------------------+
 |                 PIPELINE DE CRIAÇÃO (DESENVOLVIMENTO)                  |
 |  [Nano Banana] --> PNG RGBA / tilesets  --> curadoria humana --> /assets|
-|  [Lyria / TTS / SFX] --> MP3/WAV --> edição de loop --> OGG --> /assets |
+|  [GCP: Lyria / TTS / SFX] --> MP3/WAV --> edição de loop --> OGG --> /assets |
 +-----------------------------------+-----------------------------------+
                                     | empacotado no app (ou CDN/DLC)
                                     v
@@ -41,7 +43,7 @@
 | - Token de janela offline ASSINADO PELO SERVIDOR (não forjável)        |
 | * Sem Sorte, sem tabelas reais, sem chaves secretas                    |
 +-----------------------------------+-----------------------------------+
-                                    | HTTPS REST/JSON (gzip), OpenAPI v1
+                                    | gRPC (HTTP/2) + protobuf, pacote jogo.v1
                                     | Envia: lote {id idempotente, token da janela,
                                     |   sim_version, encontros, comandos, resultados}
                                     v
@@ -100,13 +102,13 @@
   │   ├── account/          # autenticação, exclusão de conta + anonimização da genealogia
   │   └── configloader/     # carrega e VALIDA (schema) mock/official
   ├── migrations/           # SQL versionado
-  └── api/openapi.yaml      # contrato com o cliente
+  └── api/proto/            # contrato gRPC com o cliente (ADR 0021)
 ```
 
 ### 3.2 Fluxo de sincronização (revisado)
 
 1. **Autenticação e idempotência.** Cada lote tem `batch_id`. Reenviar um lote já processado devolve a mesma resposta, sem duplicar nada.
-2. **Validação do token da janela.** O servidor confere a assinatura e verifica que é a **janela ativa** da conta (R-SYNC-03).
+2. **Validação do token da janela.** O servidor confere a assinatura e verifica que é a **janela ativa do aparelho** (R-SYNC-03). Com lotes de mais de um aparelho, a fusão segue a D-17 do GDD; até ela ser decidida, o lote que conflita com o estado já aceito é recusado por inteiro.
 3. **Tempo.** Usa o relógio do servidor: `agora − início_da_janela ≤ 72h + tolerância`. Confere o orçamento de tempo das lutas e o teto de XP por hora real (R-SYNC-05).
 4. **Encontros.** Regera a sequência a partir de `(semente, mapa, passo)` e compara com a sequência reportada (R-SYNC-04).
 5. **Re-simulação** com o pacote `battle/<sim_version>` informado (R-SYNC-06). Qualquer divergência rejeita o **lote inteiro** (R-SYNC-07).
@@ -126,7 +128,7 @@
 ```text
 accounts(id, created_at, status, deleted_at)
 devices(id, account_id, last_seen)
-offline_windows(id, account_id, device_id, seed, starts_at, expires_at, active)   -- 1 ativa por conta
+offline_windows(id, account_id, device_id, seed, starts_at, expires_at, active)   -- 1 ativa por aparelho
 sync_batches(id, account_id, window_id, received_at, status, response_hash)       -- idempotência
 characters(id, account_id, race_lineage, sex, profession, level, attrs..., caps..., old_age_level, alive)
 character_secrets(character_id, luck_permille, mastery_permille)                   -- nunca exposta pela API
@@ -155,25 +157,25 @@ reports(id, reporter, target, kind, status) / blocks(account_id, blocked_account
 
 ---
 
-## 5. Pipeline de áudio e infraestrutura no GCP
+## 5. Pipeline de áudio no GCP ([ADR 0020](../adr/0020-audio-gerado-no-gcp.md))
 
 * **Música:**
   * **Lyria 3.5** está em preview na Gemini API e no AI Studio.
   * No **Vertex AI**, a documentação lista o **Lyria 3** (clipes de até 30 s) e o **Lyria 3 Pro** (faixas com estrutura). Confirme a disponibilidade antes de fixar o pipeline.
   * **Saída em MP3:** o MP3 tem silêncio de *padding* que quebra loops. Gere trechos mais longos, recorte o loop num editor e exporte em **OGG Vorbis** com os pontos de loop configurados no Godot.
 * **Voz:** Chirp 3 HD / Gemini-TTS (Cloud TTS).
-* **SFX:** ver A4.
+* **SFX:** Stable Audio Open Small numa máquina do GCP, mais síntese procedural e bancos CC0 (A4).
 
 ---
 
 ## 6. Segredos, configuração e licenças
 
-* **`/config/official`** fica num **repositório privado separado** ou num gerenciador de segredos (1Password ou Secret Manager) e é injetado só no deploy. **`.gitignore` sozinho não basta.**
+* **`/config/official`** fica num **repositório privado separado** ou num gerenciador de segredos (1Password ou o do provedor de hospedagem, AWS ou Magalu Cloud) e é injetado só no deploy. **`.gitignore` sozinho não basta.**
 * **Varredura de segredos** no pre-commit e na CI (por exemplo, gitleaks).
 * **O mesmo schema** (JSON Schema) para mock e official, validado ao iniciar o servidor. O servidor recusa subir com configuração inválida.
 * **Licenças:**
   * código MIT;
-  * `/assets`, nome e logotipo sob licença separada (`D-14` do GDD);
+  * `/assets`, nome e logotipo sob CC BY-NC 4.0 ([ADR 0022](../adr/0022-assets-nome-e-marca-sob-cc-by-nc-4-0.md));
   * arquivo `LICENSES.md` listando os modelos de IA usados e os termos de cada um.
 
 ---
@@ -196,11 +198,11 @@ reports(id, reporter, target, kind, status) / blocks(account_id, blocked_account
 
 ## 8. Decisões arquiteturais — recomendações
 
-> As opções completas do v0.1 continuam válidas. Abaixo estão a **recomendação** e o motivo de cada uma. **A decisão é do autor.**
+> As cinco dúvidas foram decididas pelo autor na sessão 2026-12-11-03. Cada uma tem uma ADR; abaixo ficam a decisão, o que mudou em relação à recomendação da v0.2 e o porquê.
 
 ### A1 — Compartilhamento do simulador
 
-**Recomendação: Opção A (GDScript + Go) com vetores-ouro e testes diferenciais.**
+**Decidido: Opção A (GDScript + Go) com vetores-ouro e testes diferenciais** ([ADR 0017](../adr/0017-simulador-duplo-em-gdscript-e-go-com-vetores-ouro.md)).
 
 * Os **vetores-ouro** ficam em `/shared-sim/golden/*.json`. Cada vetor cita a regra que exercita, por exemplo:
   ```json
@@ -212,23 +214,24 @@ reports(id, reporter, target, kind, status) / blocks(account_id, blocked_account
 
 ### A2 — Banco e hospedagem
 
-**Recomendação: Cloud Run + PostgreSQL.**
+**Decidido: hospedagem portável entre AWS e Magalu Cloud, com PostgreSQL** ([ADR 0018](../adr/0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md)). A v0.2 recomendava Cloud Run (GCP); o padrão de hospedagem do autor é AWS ou Magalu Cloud.
 
+* O servidor Go roda em **contêiner**; o banco é **PostgreSQL gerenciado**. Nada de serviço exclusivo de um provedor: o que muda entre eles entra por configuração.
 * Casamento e mercado são transações entre **duas contas**: Postgres com `SELECT … FOR UPDATE` resolve isso de forma direta.
 * **Ambiente local:** `podman compose up` (Postgres + servidor).
-* **Atenção:** **Cloud Run com SQLite não funciona** (disco efêmero). SQLite só faz sentido na Opção B, com VM.
+* **A conferir:** os serviços de contêiner e de PostgreSQL gerenciado da Magalu Cloud e o armazenamento compatível com S3, numa sessão com fontes.
 
 ### A3 — Quando gerar imagens e sons
 
-**Recomendação: Opção A (durante o desenvolvimento, com curadoria).**
+**Decidido: Opção A (durante o desenvolvimento, com curadoria)** ([ADR 0019](../adr/0019-arte-e-som-gerados-no-desenvolvimento-com-curadoria.md)).
 
 * A Opção B (retrato único por nascimento) fica como **recurso pós-lançamento opcional**, a avaliar quando o preço do Nano Banana 3 for publicado e com cota por conta.
 
 ### A4 — SFX
 
-**Recomendação:**
+**Decidido: todo o áudio gerado no GCP** ([ADR 0020](../adr/0020-audio-gerado-no-gcp.md)). Para os SFX:
 
-* **Stable Audio Open Small** (Stability AI Community License: uso comercial permitido abaixo de US$ 1 milhão de receita anual), rodando sob demanda;
+* **Stable Audio Open Small** (Stability AI Community License: uso comercial permitido abaixo de US$ 1 milhão de receita anual), rodando sob demanda numa máquina do GCP;
 * mais **síntese procedural** para interface e efeitos retrô (muito didático);
 * mais bancos **CC0** para preencher lacunas.
 * **AudioGen está vetado:** os pesos são CC-BY-NC 4.0, sem uso comercial.
@@ -236,10 +239,11 @@ reports(id, reporter, target, kind, status) / blocks(account_id, blocked_account
 
 ### A5 — Protocolo e armazenamento
 
-**Recomendação: REST + JSON (gzip), sem HMAC no cliente.**
+**Decidido: gRPC com protobuf, sem HMAC no cliente** ([ADR 0021](../adr/0021-comunicacao-por-grpc-com-protobuf.md)). A v0.2 recomendava REST com JSON.
 
-* Contrato em **OpenAPI** (`/server/api/openapi.yaml`) e **JSON Schema** do diário.
-* Versão no caminho (`/v1/sync`), mais `client_version` e `sim_version` em cada lote.
+* Contrato em arquivos **protobuf** (`/server/api/proto/`), com os serviços e as mensagens; o diário offline usa as mesmas mensagens.
+* Versão no nome do pacote (`jogo.v1`), mais `client_version` e `sim_version` em cada lote.
+* **A conferir antes de implementar o cliente de rede:** o Godot não traz cliente gRPC de fábrica. É preciso escolher um plugin ou uma ponte, conferir a licença (ADR 0007) e o HTTP/2 em Android e iOS; sem caminho viável, a decisão volta ao autor.
 * Só têm valor de segurança os **tokens assinados pelo servidor** (por exemplo, Ed25519). O cliente guarda e reenvia, mas não consegue forjá-los.
 
 ---
@@ -259,13 +263,13 @@ O que já existe (sessão 2026-12-11-01):
 └── LICENSE                 # MIT (código)
 ```
 
-O que este guia propõe para depois, à medida que as dúvidas A1–A5 forem decididas:
+O que vem a seguir, conforme as ADRs 0017 a 0022:
 
 ```text
-├── shared-sim/             # SPEC.md (pseudocódigo canônico) e golden/ (vetores-ouro por regra R-*)
+├── shared-sim/             # SPEC.md (pseudocódigo canônico) e golden/ (vetores-ouro por regra R-*) — ADR 0017
 ├── config/schema/          # JSON Schema comum a mock e official
 ├── config/mock/            # valores didáticos (MIT); /config/official fica fora do repositório
-├── assets/                 # licença separada (D-14)
+├── assets/                 # CC BY-NC 4.0 (ADR 0022)
 ├── assets-src/prompts/     # prompts e folha de estilo versionados
 └── LICENSES.md             # assets, modelos de IA e terceiros
 ```
@@ -277,7 +281,7 @@ A régua e os motivos estão na [ADR 0015](../adr/0015-verificacoes-leves-no-pr-
 | Fluxo | Quando roda | O que confere |
 |---|---|---|
 | `verificar.yml` (leve) | Todo PR, todo envio ao ramo principal e à mão | ruff; `gofmt`, `go vet` e `go build`; `gdformat --check` e `gdlint`; todas as verificações de `tools/verificar.py` (sessões, ADRs, índices, commits, dados protegidos, versões); verificações de processo e ganchos sem o uv |
-| `deploy.yml` (pesado) | À mão e em cada etiqueta `v*` | Testes das ferramentas em Linux, macOS e Windows; os mesmos testes sem o uv; `go test -race`; Godot 4.7.2 baixado e conferido pelo SHA-512, importação do projeto e testes sem tela. A etapa de publicação entra depois da decisão A2 |
+| `deploy.yml` (pesado) | À mão e em cada etiqueta `v*` | Testes das ferramentas em Linux, macOS e Windows; os mesmos testes sem o uv; `go test -race`; Godot 4.7.2 baixado e conferido pelo SHA-512, importação do projeto e testes sem tela. A etapa de publicação entra com o primeiro provedor escolhido ([ADR 0018](../adr/0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md)) |
 
 ---
 

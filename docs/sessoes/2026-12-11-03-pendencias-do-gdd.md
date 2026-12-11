@@ -44,11 +44,28 @@ GDD.
   [`decisoes_resultados.txt`](../design/simulacao/decisoes_resultados.txt).
 - [`docs/design/PENDENCIAS.md`](../design/PENDENCIAS.md): cada pendência do GDD e da arquitetura
   com opções, prós e contras, cálculo e recomendação.
+- ADRs aceitas: [0017](../adr/0017-simulador-duplo-em-gdscript-e-go-com-vetores-ouro.md)
+  (simulador duplo, A1), [0018](../adr/0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md)
+  (hospedagem portável, A2), [0019](../adr/0019-arte-e-som-gerados-no-desenvolvimento-com-curadoria.md)
+  (arte e som no desenvolvimento, A3), [0020](../adr/0020-audio-gerado-no-gcp.md) (áudio no GCP,
+  A4), [0021](../adr/0021-comunicacao-por-grpc-com-protobuf.md) (gRPC com protobuf, A5),
+  [0022](../adr/0022-assets-nome-e-marca-sob-cc-by-nc-4-0.md) (CC BY-NC 4.0 nos assets, D-14) e
+  [0023](../adr/0023-liberar-termos-de-ficcao-em-docs-design-no-varredor.md) (liberação dos termos
+  de ficção em `docs/design/`).
+- Varredor de dados: chave de exceção `pasta/ termo:<rótulo>` em `tools/dados_sensiveis.py`, com
+  teste em `tests/test_dados_sensiveis.py` e as duas linhas de `docs/design/` em
+  `tools/excecoes/privacidade.txt` (guard rail, pedido expresso, commit próprio).
+- [GDD v0.3](../design/GDD.md): metas com valores; R-FAM-04 e R-FAM-09 novas (D-01); R-ATR-02 e
+  fórmulas 8.1 a 8.3 novas (D-02); tabela 8.4 em `1/2^d`; R-SYNC-03 (fusão), R-ACC-02, R-FAM-02,
+  R-PRF-04, R-HIT-03, R-SOR-01, R-MON-06 e as Seções 8.7 (drop) e 8.8 (curva de XP); Seção 11 com
+  a situação de cada decisão e a nova D-17.
+- [Guia de arquitetura v0.3](../design/ARQUITETURA.md): A1 a A5 decididas, AWS ou Magalu Cloud,
+  gRPC com protobuf, áudio no GCP, janela por aparelho.
+- A análise ganhou a coluna "Decisão do autor".
 
 ## Em andamento
 
-- Apresentar as pendências à pessoa responsável e registrar as respostas.
-- Propor a forma da liberação permanente de `docs/design/` no varredor.
+- Encerrar a sessão.
 
 ## Decisões e porquês
 
@@ -119,6 +136,15 @@ GDD.
 
 - Abrir a sessão no ramo imposto pelo ambiente (`--ramo-atual`) (escolha do agente): o ambiente
   só deixa enviar para `claude/zen-hamilton-ezyxij`.
+- Criar a opção (4) da D-02, base por nível (escolha do agente): as três opções do GDD v0.2
+  consertavam o TTK, mas deixavam uma raça vencendo 67% a 75% dos duelos.
+- Comportamento provisório da fusão de diários (escolha do agente): até a D-17, o servidor recusa
+  o lote que conflita com o estado já aceito, como manda a R-SYNC-07. É o comportamento mais
+  seguro e se desfaz quando a D-17 for decidida.
+- Uma ADR para cada dúvida de arquitetura (escolha do agente): a ADR 0014 manda que cada uma vire
+  ADR própria. As decisões de design do GDD ficam no GDD, com o histórico de versões, e não viram
+  ADR: são regras de jogo, não estrutura do repositório.
+- Nome do pacote protobuf `jogo.v1` e pasta `server/api/proto/` (escolha do agente).
 
 ## Verificação
 
@@ -142,6 +168,14 @@ GDD.
 - **A herança de Sorte pesa pouco.** No lab, as dinastias chegam ao equilíbrio em duas gerações,
   e o pareamento seletivo quase não muda o resultado: a divisão por 4 da R-GEN-07 corta pela
   metade a Sorte somada dos pais.
+- **Commit com indício sem olhar o código de saída.** O commit da mudança do varredor (`8cbc657`)
+  foi encadeado ao `--preparados` sem conferir o resultado, que trazia indícios. Conferidos
+  depois: são o vocabulário do próprio varredor e dos testes (os mesmos da versão anterior) e o
+  texto desta sessão sobre as categorias; nenhum dado de pessoa. Lição (repetida da sessão
+  2026-12-11-01): rodar o varredor sozinho e olhar o resultado antes do commit.
+- **Respostas fora das opções.** Três respostas (D-14, A1 a A5) vieram em texto livre e pediram
+  uma rodada de esclarecimento antes de virar ADR. Perguntar de novo custou uma mensagem e evitou
+  ler "tudo em CC BY-NC" como incluindo o código.
 
 ## Pendências
 

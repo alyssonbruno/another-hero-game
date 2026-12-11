@@ -1,8 +1,9 @@
 # Análise das decisões pendentes — GDD v0.2 e Guia de Arquitetura v0.2
 
-> **Sessão:** [2026-12-11-03](../sessoes/2026-12-11-03-pendencias-do-gdd.md). **Situação:** proposta
-> para a decisão do autor. Nada aqui muda o [GDD](GDD.md) até a resposta: as decisões tomadas
-> entram no GDD v0.3.
+> **Sessão:** [2026-12-11-03](../sessoes/2026-12-11-03-pendencias-do-gdd.md). **Situação:** analisada
+> e decidida. Este documento guarda a análise como foi apresentada ao autor; o que vale está no
+> [GDD](GDD.md) v0.3 (Seção 11), no [guia de arquitetura](ARQUITETURA.md) v0.3 e nas ADRs 0017 a
+> 0022. As respostas do autor, com as palavras dele, estão no log da sessão.
 >
 > **Números:** vêm de [`simulacao/decisoes_lab.py`](simulacao/decisoes_lab.py) (semente 42,
 > valores MOCK). A saída completa está em
@@ -21,25 +22,25 @@ uma meta; depois as regras que as metas julgam; por fim as decisões de produto 
 
 ## Resumo das recomendações
 
-| ID | Recomendação | Depende de |
-|---|---|---|
-| Metas 8.6 | Valores abaixo; nova META-07 (cotas iguais entre raças) | — |
-| D-01 | (b+c): marco normalizado pela raça e risco que cresce 10% por nível de velhice | Metas |
-| D-02 | (4) atributo como bônus sobre uma base que cresce com o nível | Metas |
-| D-04 | Manter as três regras propostas e exibir a cadência | D-02 |
-| D-05 | Treino de ofício offline, resolvido na sincronização, com retorno decrescente | — |
-| D-06 | Intervalo uniforme inteiro por item, com conta fechada e validação na configuração | D-01 (Sorte típica) |
-| D-07 | Três faixas de Sorte visíveis, sem o valor exato | D-06 |
-| D-08 | Monogamia, divórcio com espera, viuvez livre, pedido e aceite, conta com 7 dias | — |
-| D-09 | Some com a D-01 recomendada; senão, conceder a cota do nível 10 | D-01 |
-| D-10 | Manter a janela única por conta | — |
-| D-11 | Manter: o XP excedente se perde, e a tela explica | — |
-| D-12 | 3 originários na criação; outro só com menos de 3 vivos | — |
-| D-13 | 18+ no lançamento, depois de ler a lei com fonte conferida | Leitura jurídica |
-| D-14 | Nome, marca e arte final reservados; arte didática em CC BY 4.0 | ADR nova |
-| D-15 | Volta de 5 min; XP por nível constante depois do nível 10 | D-01 |
-| D-16 | Gratuito, com cosméticos de compra direta e um pacote de apoiador | D-13 |
-| A1 a A5 | Manter as recomendações do [guia de arquitetura](ARQUITETURA.md), Seção 8 | — |
+| ID | Recomendação | Depende de | Decisão do autor |
+|---|---|---|---|
+| Metas 8.6 | Valores abaixo; nova META-07 (cotas iguais entre raças) | — | Aceitas, com a META-04 mais rara: Sorte 900‰ para ~0,1% (tabela `1/2^d`) |
+| D-01 | (b+c): marco normalizado pela raça e risco que cresce 10% por nível de velhice | Metas | Como recomendado |
+| D-02 | (4) atributo como bônus sobre uma base que cresce com o nível | Metas | Como recomendado |
+| D-04 | Manter as três regras propostas e exibir a cadência | D-02 | Como recomendado |
+| D-05 | Treino de ofício offline, resolvido na sincronização, com retorno decrescente | — | Como recomendado |
+| D-06 | Intervalo uniforme inteiro por item, com conta fechada e validação na configuração | D-01 (Sorte típica) | Como recomendado |
+| D-07 | Três faixas de Sorte visíveis, sem o valor exato | D-06 | Como recomendado |
+| D-08 | Monogamia, divórcio com espera, viuvez livre, pedido e aceite, conta com 7 dias | — | Como recomendado |
+| D-09 | Some com a D-01 recomendada; senão, conceder a cota do nível 10 | D-01 | Sumiu com a D-01 |
+| D-10 | Manter a janela única por conta | — | **Fusão de diários** (regras na nova D-17) |
+| D-11 | Manter: o XP excedente se perde, e a tela explica | — | Como recomendado |
+| D-12 | 3 originários na criação; outro só com menos de 3 vivos | — | **Livre enquanto houver vaga** |
+| D-13 | 18+ no lançamento, depois de ler a lei com fonte conferida | Leitura jurídica | 18+ provisório, depois da leitura |
+| D-14 | Nome, marca e arte final reservados; arte didática em CC BY 4.0 | ADR nova | **Arte, áudio, nome e marca em CC BY-NC 4.0** (ADR 0022) |
+| D-15 | Volta de 5 min; XP por nível constante depois do nível 10 | D-01 | Como recomendado |
+| D-16 | Gratuito, com cosméticos de compra direta e um pacote de apoiador | D-13 | Como recomendado |
+| A1 a A5 | Manter as recomendações do [guia de arquitetura](ARQUITETURA.md), Seção 8 | — | A1 e A3 como recomendado; **A2 portável entre AWS e Magalu Cloud; A4 todo áudio no GCP; A5 gRPC com protobuf** (ADRs 0017 a 0021) |
 
 ---
 

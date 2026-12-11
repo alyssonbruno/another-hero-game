@@ -1,6 +1,6 @@
 # Estado do projeto
 
-**Última atualização:** 2026-12-11, na sessão [2026-12-11-01 (fundação do projeto do jogo)](2026-12-11-01-fundacao-do-jogo.md)
+**Última atualização:** 2026-12-11, na sessão [2026-12-11-02 (conflito do PR da fundação com o ramo principal)](2026-12-11-02-conflito-com-o-ramo-principal.md)
 
 Este painel é o retrato de agora. O que cada sessão fez está nos [logs](README.md).
 
@@ -34,7 +34,8 @@ valendo.
 - Não se sabe se o bot de atualização respeita o `ignore` de versão maior nos PRs de segurança. A
   verificação `versoes` cobre o Go, o Godot e o PostgreSQL, mas não os pacotes Python nem as
   ações.
-- A regra de proteção do ramo principal no servidor não foi confirmada.
+- A regra de proteção do ramo principal no servidor não foi confirmada: o PR #1, do bot, foi
+  mesclado com a integração contínua reprovada.
 - O varredor de dados acusa indícios nos documentos de design (raças e genética do jogo) a cada
   edição.
 - Os sistemas de jogo ainda não têm código, e o GDD tem lacunas para o lançamento (Seção 10).
@@ -44,8 +45,9 @@ valendo.
 - [ ] (responsável) Ligar a proteção do ramo principal no servidor, como diz
   [`proteger-o-ramo-principal.md`](../processo/proteger-o-ramo-principal.md), exigindo o resultado
   `Portão`, e anotar a data no log da sessão seguinte.
-- [ ] (responsável) Rodar o fluxo `Deploy` à mão no ramo da sessão 2026-12-11-01 antes do merge e
-  revisar e mesclar o PR #2.
+- [ ] (responsável) Conferir a integração contínua do PR #2 (sessões 2026-12-11-01 e 2026-12-11-02),
+  rodar o fluxo `Deploy` à mão no ramo dele e mesclá-lo. O ramo principal está vermelho até esse
+  merge: o PR do bot deixou o `uv.lock` e os requisitos discordando.
 - [ ] (responsável) Decidir D-01 (longevidade e morte), D-02 (escala de dano e HP) e as metas da
   Seção 8.6 do [GDD](../design/GDD.md) (perguntar).
 - [ ] (responsável) Decidir as dúvidas A1 a A5 do [guia de arquitetura](../design/ARQUITETURA.md),

@@ -1,7 +1,7 @@
 # Guia de Arquitetura Básica — Projeto RPG Mobile
 
-> **Versão:** 0.3 (dúvidas A1–A5 decididas) — 11/12/2026
-> **Referência de design:** [GDD](GDD.md) v0.3 (os IDs `R-XXX-nn` citados aqui estão definidos lá).
+> **Versão:** 0.4 (fusão de diários) — 11/12/2026
+> **Referência de design:** [GDD](GDD.md) v0.4 (os IDs `R-XXX-nn` citados aqui estão definidos lá).
 > **Decisões já registradas:** [ADR 0014](../adr/0014-servidor-em-go-e-cliente-em-godot.md) (pilha e pastas), [ADR 0015](../adr/0015-verificacoes-leves-no-pr-e-pesadas-no-deploy.md) (verificações no PR e no deploy) e [ADR 0016](../adr/0016-versoes-fixadas-e-sem-subida-automatica-de-versao-maior.md) (versões fixadas). As dúvidas A1–A5 da Seção 8 foram decididas na sessão 2026-12-11-03: [ADR 0017](../adr/0017-simulador-duplo-em-gdscript-e-go-com-vetores-ouro.md) (simulador), [ADR 0018](../adr/0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md) (hospedagem), [ADR 0019](../adr/0019-arte-e-som-gerados-no-desenvolvimento-com-curadoria.md) (quando gerar arte e som), [ADR 0020](../adr/0020-audio-gerado-no-gcp.md) (áudio) e [ADR 0021](../adr/0021-comunicacao-por-grpc-com-protobuf.md) (protocolo); a licença dos assets está na [ADR 0022](../adr/0022-assets-nome-e-marca-sob-cc-by-nc-4-0.md).
 
 ## Histórico de versões
@@ -11,6 +11,7 @@
 | 0.1 | Versão original. |
 | 0.2 | 1. Fatos sobre tecnologias conferidos e corrigidos (Nano Banana 3, Lyria, licença do AudioGen, versão do Godot, API alvo do Android). 2. Antifraude ampliado: semente de encontros, relógio do servidor, janela única, `sim_version`, idempotência. 3. HMAC no cliente removido. 4. Armadilhas de determinismo entre Godot e Go. 5. Esboço do modelo de dados. 6. Segredos e licenças. 7. Checklist de lançamento. 8. Dúvidas A1–A5 com **recomendação** (a decisão continua com o autor). |
 | 0.3 | A1–A5 decididas pelo autor (ADRs 0017 a 0021): hospedagem portável entre AWS e Magalu Cloud no lugar do GCP; gRPC com protobuf no lugar de REST e JSON; todo o áudio gerado no GCP. Janela offline por aparelho, com fusão de diários (GDD R-SYNC-03). |
+| 0.4 | Fusão de diários (GDD D-17): até 2 janelas ativas por conta, lotes em ordem de chegada, custódia de itens por janela e teto de XP da conta inteira. |
 
 ---
 
@@ -108,7 +109,9 @@
 ### 3.2 Fluxo de sincronização (revisado)
 
 1. **Autenticação e idempotência.** Cada lote tem `batch_id`. Reenviar um lote já processado devolve a mesma resposta, sem duplicar nada.
-2. **Validação do token da janela.** O servidor confere a assinatura e verifica que é a **janela ativa do aparelho** (R-SYNC-03). Com lotes de mais de um aparelho, a fusão segue a D-17 do GDD; até ela ser decidida, o lote que conflita com o estado já aceito é recusado por inteiro.
+2. **Validação do token da janela.** O servidor confere a assinatura e verifica que é a **janela ativa do aparelho** (R-SYNC-03). Os lotes da conta entram numa fila e são aplicados **um por vez, na ordem de chegada** (R-SYNC-08), com um bloqueio por conta no banco (`SELECT … FOR UPDATE` na linha da conta).
+   * **Fusão (R-SYNC-09):** cada lote é re-simulado contra o retrato do personagem gravado na abertura da sua janela; XP, drops e treino de ofício **somam** ao estado oficial, e o nível é recalculado pelo XP total.
+   * **Custódia (R-SYNC-10):** o lote só pode gastar itens da custódia da sua janela; gastar fora dela é fraude e rejeita o lote (R-SYNC-07). Na resposta, o que sobrou na custódia volta à conta, e a nova janela leva de novo os itens livres.
 3. **Tempo.** Usa o relógio do servidor: `agora − início_da_janela ≤ 72h + tolerância`. Confere o orçamento de tempo das lutas e o teto de XP por hora real (R-SYNC-05).
 4. **Encontros.** Regera a sequência a partir de `(semente, mapa, passo)` e compara com a sequência reportada (R-SYNC-04).
 5. **Re-simulação** com o pacote `battle/<sim_version>` informado (R-SYNC-06). Qualquer divergência rejeita o **lote inteiro** (R-SYNC-07).
@@ -128,7 +131,9 @@
 ```text
 accounts(id, created_at, status, deleted_at)
 devices(id, account_id, last_seen)
-offline_windows(id, account_id, device_id, seed, starts_at, expires_at, active)   -- 1 ativa por aparelho
+offline_windows(id, account_id, device_id, seed, starts_at, expires_at, active)   -- 1 ativa por aparelho, até 2 por conta
+window_snapshots(window_id, character_id, level, xp, attrs..., equipment...)      -- retrato na abertura (R-SYNC-09)
+window_custody(window_id, item_id, quantity)                                       -- itens levados pela janela (R-SYNC-10)
 sync_batches(id, account_id, window_id, received_at, status, response_hash)       -- idempotência
 characters(id, account_id, race_lineage, sex, profession, level, attrs..., caps..., old_age_level, alive)
 character_secrets(character_id, luck_permille, mastery_permille)                   -- nunca exposta pela API

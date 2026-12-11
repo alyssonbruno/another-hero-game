@@ -1,6 +1,6 @@
 # Game Design Document (GDD) — Projeto RPG Mobile (Título Provisório)
 
-> **Versão:** 0.3 (decisões pendentes resolvidas) — 11/12/2026
+> **Versão:** 0.4 (regras da fusão de diários) — 11/12/2026
 > **Plataformas-alvo:** Android (Google Play) e iOS (App Store)
 > **Duplo propósito:** produto comercial **e** estudo de caso em cursos de Game Design e desenvolvimento de jogos.
 
@@ -11,6 +11,7 @@
 | 0.1 | Versão original do autor. |
 | 0.2 | 1. **IDs de regra** (`R-XXX-nn`) para rastrear regra → teste → código. 2. **Forma canônica em inteiros** de todas as fórmulas (Seção 8). 3. Ambiguidades resolvidas como **proposta** ou abertas como **decisão pendente** (`D-nn`). 4. Problemas encontrados na simulação marcados com **⚠ REPROVADO NA SIMULAÇÃO** (detalhes nas anotações da revisão, no [log da sessão 2026-12-11-01](../sessoes/2026-12-11-01-fundacao-do-jogo.md)). 5. Novas seções: 8.6 (metas de balanceamento), 9 (segurança social e lojas), 10 (sistemas a especificar), 11 (decisões pendentes). **Nenhuma regra de design do autor foi removida.** As regras reprovadas continuam no texto, marcadas, até a decisão do autor. |
 | 0.3 | Decisões do autor sobre as pendências da v0.2, com a análise em [`PENDENCIAS.md`](PENDENCIAS.md) e as respostas no [log da sessão 2026-12-11-03](../sessoes/2026-12-11-03-pendencias-do-gdd.md): metas da 8.6 com valores; velhice normalizada e risco crescente (D-01); atributo como bônus sobre uma base por nível (D-02); Sorte em `1/2^d` (META-04); D-04 a D-16 decididas (a D-13 provisoriamente). Regras substituídas: R-FAM-04, R-FAM-09, R-SYNC-03, R-SOR-01, R-SOR-04 e as fórmulas 8.1 a 8.3. Nova pendência: D-17 (regras da fusão de diários). |
+| 0.4 | D-17 decidida pelo autor (análise em [`PENDENCIAS.md`](PENDENCIAS.md), Seção 18; respostas no [log da sessão 2026-12-11-04](../sessoes/2026-12-11-04-fusao-de-diarios.md)): R-SYNC-03 reescrita com o limite de 2 janelas; R-SYNC-05 com o teto da conta inteira; novas R-SYNC-08 (ordem de chegada), R-SYNC-09 (personagem em dois aparelhos) e R-SYNC-10 (custódia por janela). Observação de lore: raças iguais na longevidade. |
 
 ### Convenções deste documento
 
@@ -52,11 +53,15 @@
 * **R-SYNC-01 — Janela offline de 72h (bloqueio suave).** O cliente permite jogar offline por até 72 horas **medidas pelo relógio do servidor** a partir da última sincronização válida (v0.2: o relógio do aparelho não é confiável). Ao atingir o limite, ativa-se o **bloqueio suave**: ganho de XP e drops e início de novas batalhas ficam pausados até a sincronização. Menus, inventário e fichas continuam acessíveis.
   * Para impor o bloqueio sem internet, o cliente usa um **token de janela offline assinado pelo servidor** (contendo início, validade e semente de encontros) e um relógio monotônico local. Detalhes no Guia de Arquitetura.
 * **R-SYNC-02 — Autoridade final do servidor.** Todo progresso offline é uma **proposta auditável**. O resultado definitivo só existe depois da validação online.
-* **R-SYNC-03 — Fusão de diários.** *(decisão v0.3, `D-10`)* Uma conta pode ter **uma janela offline por aparelho**, e o servidor **funde** os diários na sincronização: nada do que foi jogado num aparelho se perde por ter jogado em outro. As regras da fusão (ordem dos lotes, personagem usado nos dois aparelhos, item gasto duas vezes, Level Up resolvido por um lote enquanto o outro usava os atributos antigos) estão pendentes em **`D-17`**. Até a D-17, o servidor recusa o lote que conflita com o estado já aceito (R-SYNC-07) e avisa o jogador.
+* **R-SYNC-03 — Fusão de diários.** *(decisão v0.3, `D-10`; regras na v0.4, `D-17`)* Uma conta pode ter **uma janela offline por aparelho**, no máximo **2 janelas ativas** ao mesmo tempo, e o servidor **funde** os diários na sincronização: nada do que foi jogado num aparelho se perde por ter jogado em outro. As regras da fusão são a R-SYNC-08 a R-SYNC-10. Com elas, um lote só é recusado por fraude (R-SYNC-07), nunca por conflito entre aparelhos.
 * **R-SYNC-04 — Encontros verificáveis.** *(proposta v0.2)* Os encontros offline **não são escolhidos livremente pelo cliente**. Eles derivam de forma determinística de `(semente_da_janela, mapa, contador_de_passos)`, e o servidor regera a sequência para conferir.
-* **R-SYNC-05 — Orçamento de tempo.** *(proposta v0.2)* A soma das durações mínimas plausíveis das lutas de um lote não pode exceder o tempo real decorrido (pelo relógio do servidor). Há um teto de XP por hora real (valor no `/config`).
+* **R-SYNC-05 — Orçamento de tempo.** *(proposta v0.2; teto da conta na v0.4)* A soma das durações mínimas plausíveis das lutas de um lote não pode exceder o tempo real decorrido (pelo relógio do servidor). Há um teto de XP por hora real (valor no `/config`; Seção 8.8), que vale para a **conta inteira**, somando todos os aparelhos: uma fazenda de aparelhos não multiplica o ganho.
 * **R-SYNC-06 — Versão do simulador.** *(proposta v0.2)* Cada batalha registra a `sim_version` usada. O servidor re-simula com a **mesma versão** e mantém ao menos a versão anterior durante uma janela de transição.
 * **R-SYNC-07 — Lote atômico.** *(proposta v0.2)* Um lote de sincronização é aceito ou rejeitado **por inteiro**. Fraude comprovada rejeita o lote e registra o caso para análise.
+* **R-SYNC-08 — Ordem de chegada.** *(nova na v0.4, `D-17`)* O servidor aplica os lotes da conta **na ordem em que chegam**, um por vez. O relógio do aparelho não conta (R-SYNC-01).
+* **R-SYNC-09 — Personagem em dois aparelhos.** *(nova na v0.4, `D-17`)* Um personagem pode jogar nos dois aparelhos. Cada lote é conferido contra o **retrato do personagem na abertura da sua janela**, e cada luta vale com os atributos da época (como na R-LVL-03). O que soma se funde sem regra: XP, drops e treino de ofício se somam, e o servidor **recalcula o nível pelo XP total**, resolvendo cada Level Up uma vez só (R-LVL-02). Se o personagem morrer num lote, as lutas dele nos lotes seguintes continuam válidas e os drops ficam, mas o XP dele se perde (como na `D-11`).
+  * **Exemplo** (1.000 XP por nível): Nível 20 com 900 XP; o aparelho A ganha 120 e o B ganha 80. Em qualquer ordem, o resultado é Nível 21 com 100 XP, porque `900 + 120 + 80 = 1.100`. A soma comuta; só o que não é soma (a morte, o equipamento final) depende da ordem.
+* **R-SYNC-10 — Custódia por janela.** *(nova na v0.4, `D-17`)* Ao abrir, a janela leva para o aparelho, **em custódia**, os itens livres da conta; a janela seguinte leva o que sobrou. Um aparelho só gasta o que está na sua custódia, então nenhum item se gasta duas vezes. Os drops ganhos offline ficam na custódia da janela até a sincronização, que devolve à conta o que sobrou. Equipamento vestido não se gasta e serve aos dois aparelhos; se mudar offline, vale o do último lote aceito. Item anunciado no mercado já está em custódia do servidor e não entra em janela.
 
 ### 2.2 Fronteira entre determinismo (combate) e RNG (servidor)
 
@@ -73,7 +78,7 @@
 ### 2.3 Monstros offline × individualização online (Baú de Sincronização)
 
 * **R-MON-01 — Arquétipo fixo offline.** Offline, o jogador enfrenta o arquétipo padrão da espécie, com **atributos de combate fixos por espécie e nível**. Uma vitória legítima offline nunca vira derrota na auditoria.
-* **R-MON-02 — Drops garantidos imediatos.** Ao vencer offline, o jogador recebe no inventário local apenas os drops com `P_ocorrer = 1000‰`.
+* **R-MON-02 — Drops garantidos imediatos.** Ao vencer offline, o jogador recebe no inventário local (na custódia da janela, R-SYNC-10) apenas os drops com `P_ocorrer = 1000‰`.
 * **R-MON-03 — Individualização na sincronização.** Para cada monstro derrotado e validado, o servidor sorteia a chance individual `P_ind` de cada item não garantido, a partir da distribuição `F_item` da tabela de drop: um intervalo uniforme por item (Seção 8.7, `D-06`).
 * **R-MON-04 — Teste de Sorte do drop.** O item é concedido se `(1000 − P_ind) ≤ Sorte` (em milésimos; Seção 8.0). Os itens aprovados vão para o **Baú de Sincronização**.
 * **Nota de design (v0.2):** a chance efetiva de drop é `Pr[P_ind ≥ 1000 − Sorte]`. Portanto, quem realmente controla a raridade é a **distribuição `F_item`**. Com Sorte máxima de 900‰, um item cujo `P_ind` nunca passa de 100‰ **jamais cai para ninguém**. Na v0.3, a configuração recusa esse item (R-MON-06, Seção 8.7).
@@ -185,7 +190,7 @@
 | **Fluvianos** | 1 | 2 | 2 | 1 | 2 | **3** | 2 | 1 | 14 |
 
 * **Verificado:** todas as raças têm um teto 3, quatro tetos 2 e três tetos 1.
-* **Observação de lore:** com a R-FAM-04 da v0.3, as quatro raças vivem em média o mesmo (marco de 56 a 57). Se o lore pedir Silvanos longevos, a regra precisa de um ajuste racial explícito, medido contra a META-07.
+* **Observação de lore** *(decidida na v0.4)*: as quatro raças vivem em média o mesmo (marco de 56 a 57, R-FAM-04). Nenhuma raça é longeva: o lore acompanha a regra, como pede a META-07.
 
 ---
 
@@ -450,7 +455,7 @@ As decisões da v0.3 foram tomadas pelo autor na sessão 2026-12-11-03 (resposta
 | D-14 | Licença de assets, nome e marca | ✅ CC BY-NC 4.0 ([ADR 0022](../adr/0022-assets-nome-e-marca-sob-cc-by-nc-4-0.md)) |
 | D-15 | Duração de sessão típica | ✅ volta de 5 min, XP constante após o Nível 10 — 8.8 |
 | D-16 | Modelo de monetização | ✅ gratuito, cosméticos de compra direta e pacote de apoiador |
-| **D-17** | **Regras da fusão de diários** *(nova)* | ⏳ ordem dos lotes; personagem jogado em dois aparelhos; item gasto duas vezes; Level Up resolvido por um lote enquanto o outro usava os atributos antigos — Seção 2.1 |
+| D-17 | Regras da fusão de diários | ✅ ordem de chegada, soma do que comuta, custódia por janela, 2 janelas e teto da conta — R-SYNC-03, R-SYNC-05, R-SYNC-08 a R-SYNC-10 (v0.4) |
 
 *(D-03 não é usada: foi fundida à D-01.)*
 

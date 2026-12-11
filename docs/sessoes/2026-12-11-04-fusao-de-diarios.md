@@ -32,35 +32,82 @@ de arquitetura.
 
 ## O que foi feito
 
-<!-- preencher: lista objetiva das entregas, com links para os arquivos e as ADRs. Atualize a cada entrega. -->
+- [`PENDENCIAS.md`](../design/PENDENCIAS.md), Seção 18: análise da D-17 com opções, prós e
+  contras, o critério "o que comuta e o que não comuta" e exemplos numéricos (XP em duas ordens,
+  poções gastas duas vezes, morte num lote).
+- [GDD v0.4](../design/GDD.md): R-SYNC-03 reescrita (até 2 janelas), R-SYNC-05 com teto da conta,
+  novas R-SYNC-08 (ordem de chegada), R-SYNC-09 (personagem em dois aparelhos) e R-SYNC-10
+  (custódia por janela); R-MON-02 cita a custódia; observação de lore decidida; D-17 marcada como
+  decidida na Seção 11.
+- [Guia de arquitetura v0.4](../design/ARQUITETURA.md): fluxo de sincronização com fila por conta,
+  fusão e custódia; tabelas `window_snapshots` e `window_custody` no esboço do modelo de dados.
 
 ## Em andamento
 
-<!-- preencher: o que ainda está sendo feito. Ao encerrar, escreva "Nada." -->
+Nada.
 
 ## Decisões e porquês
 
-<!-- preencher: (1) decisões da pessoa responsável: a pergunta, as opções oferecidas e a resposta com as palavras dela; (2) escolhas do agente, marcadas "(escolha do agente)", com o porquê. Decisão estrutural leva o link da ADR. -->
+**Decisões da pessoa responsável**
+
+A análise com as opções, os prós e contras e os exemplos está em
+[`PENDENCIAS.md`](../design/PENDENCIAS.md), Seção 18.
+
+1. D-17, ordem dos lotes: opções "Chegada ao servidor" (recomendada), "Relógio do aparelho" e
+   "Início da janela". Resposta: "Chegada ao servidor".
+2. D-17, personagem nos dois aparelhos: opções "Permitir e somar" (recomendada), "Reservar
+   personagem" e "Último lote vence". Resposta: "Permitir e somar".
+3. D-17, item gasto duas vezes: opções "Custódia automática" (recomendada), "Custódia escolhida",
+   "Saldo vira dívida" e "Recusar o lote". Resposta: "Custódia automática".
+4. D-17, limites: opções "2 janelas, teto da conta" (recomendada), "3 janelas, teto da conta" e
+   "Ilimitadas, teto por aparelho". Resposta: "2 janelas, teto da conta".
+5. Lore (pendência "(perguntar)" do painel): pergunta "O lore pede Silvanos longevos?", com as
+   opções "Não, raças iguais" (recomendada), "Sim, com bônus pequeno" e "Decidir depois".
+   Resposta: "Não, raças iguais".
+
+**Escolhas do agente**
+
+- Organizar a análise pelo que comuta (soma) e pelo que não comuta (gasto, morte) (escolha do
+  agente): é o critério que decide onde precisa de regra e rende uma aula sobre réplicas.
+- A D-17 fica no GDD, sem ADR (escolha do agente): como a D-10 na sessão anterior, é regra de
+  jogo e de sincronização, não estrutura do repositório.
 
 ## Verificação
 
-<!-- preencher: em "Verificado", o que foi conferido, como e com que resultado (comando e contagem). Em "Não verificado", o que ficou sem conferir e por quê. -->
-
 **Verificado**
 
--
+- `uv run ruff check .`: "All checks passed!"; `uv run ruff format --check .`: 130 arquivos já
+  formatados.
+- `uv run pytest`: 2634 passaram e 3 foram pulados (grupo opcional `tabelas`).
+- `uv run python tools/verificar.py --base origin/main`: 18 verificações, 0 reprovações, 0 avisos.
+- O exemplo da R-SYNC-09 foi conferido à mão nas duas ordens: 900 + 120 + 80 = 1.100, Nível 21 com
+  100 XP.
 
 **Não verificado**
 
--
+- Nenhum código implementa a fusão ainda: as regras foram conferidas só por leitura e pelo
+  exemplo.
+- A integração contínua do PR desta sessão, que roda depois do envio.
 
 ## Problemas e lições
 
-<!-- preencher: erros, bloqueios e surpresas, com o contorno, e o que a próxima sessão deve saber. Escreva "Nenhum." se não houve. -->
+- **Ramo já mesclado.** O ramo `claude/zen-hamilton-ezyxij` tinha sido mesclado pelo PR #4. Foi
+  refeito a partir de `origin/main`; como `origin/main` já continha o ramo remoto, o envio foi um
+  avanço simples, sem força.
+- **Para a próxima sessão:** a custódia por janela pressupõe que o inventário seja da conta e que
+  existam itens livres e itens vestidos. A economia e os itens (GDD, Seção 10, itens 3 e 4) ainda
+  não estão especificados; quando estiverem, conferir se a R-SYNC-10 cobre todos os tipos.
 
 ## Pendências
 
-<!-- preencher: itens "- [ ] (responsável) ..." ou "- [ ] (agente) ...". A pergunta que espera decisão leva "(perguntar)" e é feita no começo da sessão seguinte. Escreva "Nenhuma." se não houver. -->
+- [ ] (responsável) Revisar e mesclar o PR desta sessão.
+- [ ] (agente) Ler a Lei 15.211/2025 e o guia da classificação indicativa com fontes conferidas e
+  levar a decisão final da D-13 (perguntar).
+- [ ] (agente) Conferir se a CC BY-NC 4.0 cobre direitos de marca (ADR 0022) (perguntar).
+- [ ] (agente) Antes do cliente de rede, conferir um cliente gRPC para o Godot (ADR 0021).
+- [ ] (agente) Conferir os serviços da Magalu Cloud (ADR 0018).
+- [ ] (responsável) Especificar as habilidades de profissão e medir de novo a META-05.
+- [ ] (responsável) Ligar a proteção do ramo principal no servidor.
 
 ## Como desfazer
 
@@ -72,4 +119,5 @@ git revert -m 1 <commit de merge desta sessão>
 
 Isso cria um commit de reversão. Nada do histórico é apagado.
 
-<!-- preencher: operações com efeito fora do repositório (publicar, enviar, gastar, apagar) e como reverter cada uma, ou "Nenhuma operação externa." -->
+Operação externa: a abertura do PR desta sessão, em rascunho. Para desfazer, a pessoa responsável
+fecha o PR sem mesclar.

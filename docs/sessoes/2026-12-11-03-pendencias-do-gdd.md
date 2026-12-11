@@ -5,21 +5,35 @@
 - **Ramo:** `claude/zen-hamilton-ezyxij`
 - **Commit base:** `190926422ca3`
 - **Log anterior:** [2026-12-11-02 (conflito-com-o-ramo-principal)](2026-12-11-02-conflito-com-o-ramo-principal.md)
-- **Participantes:** <!-- preencher: quem pediu (a pessoa responsável) e o agente de IA usado, com a versão -->
+- **Participantes:** a pessoa responsável e um agente de IA (Claude Opus 5.5, no Claude Code em sessão na nuvem); o rodapé dos commits identifica a ferramenta
 
 Os commits desta sessão levam o rodapé `Sessao: 2026-12-11-03`.
 
 ## Pedidos
 
-<!-- preencher: cada pedido da pessoa responsável, na ordem em que chegou e com as palavras dela, em citação (>). Corte trechos longos com […] e troque segredos e dados pessoais por [omitido: motivo]. Pedidos que chegam no meio da sessão entram aqui, no fim da lista. -->
+1. > Abra uma nova sessão. Vamos resolver as pendências apontadas no GDD v0.2, me apresente cada
+   > pendência e as recomendações possíveis, com prós e contras. Sugira os cálculos sempre com
+   > base na didática da implementação.
 
 ## Objetivo
 
-<!-- preencher: o que esta sessão se propôs a fazer, em uma ou duas frases. -->
+Apresentar cada decisão pendente do GDD v0.2 (D-01, D-02, D-04 a D-16 e as metas da Seção 8.6) e
+do guia de arquitetura (A1 a A5), com opções, prós e contras e cálculos na forma inteira da
+implementação, medidos por simulação; registrar as respostas da pessoa responsável e levá-las ao
+GDD.
 
 ## Contexto herdado
 
-<!-- preencher: o que o log anterior e o ESTADO.md deixaram pendente e o que foi encontrado antes de agir. -->
+- O PR #2 (sessões 2026-12-11-01 e 2026-12-11-02) foi mesclado: o ramo da sessão partiu de
+  `origin/main` em `190926422ca3`, sem diferença.
+- O painel deixou como "(perguntar)": D-01, D-02 e as metas da Seção 8.6; A1 a A5; D-04 a D-16;
+  e a liberação permanente dos documentos de design no varredor de dados. Esta sessão trata de
+  todas.
+- O varredor acusou 9 indícios em `docs/design/` (GDD: linhas 67, 98, 141, 143, 183, 191, 360,
+  375; guia de arquitetura: linha 52), da categoria sensível (origem racial e dado genético), os
+  mesmos da sessão 2026-12-11-01. Os arquivos só foram lidos depois da liberação (ver
+  "Decisões e porquês").
+- Seguem abertas e fora desta sessão: a proteção do ramo principal no servidor.
 
 ## O que foi feito
 
@@ -31,7 +45,19 @@ Os commits desta sessão levam o rodapé `Sessao: 2026-12-11-03`.
 
 ## Decisões e porquês
 
-<!-- preencher: (1) decisões da pessoa responsável: a pergunta, as opções oferecidas e a resposta com as palavras dela; (2) escolhas do agente, marcadas "(escolha do agente)", com o porquê. Decisão estrutural leva o link da ADR. -->
+**Decisões da pessoa responsável**
+
+1. Indícios do varredor em `docs/design/`: pergunta "O varredor de dados acusa 9 indícios em
+   docs/design/GDD.md […] e em docs/design/ARQUITETURA.md […]. Posso ler os dois arquivos?",
+   com as opções "Liberar nesta sessão" (recomendada), "Liberar de vez docs/design" e "Quero
+   conferir antes". Resposta: "Liberar de vez docs/design".
+2. Escopo: pergunta "O que entra nesta sessão?", com as opções "Só o GDD" (recomendada) e "GDD e
+   arquitetura". Resposta: "GDD e arquitetura".
+
+**Escolhas do agente**
+
+- Abrir a sessão no ramo imposto pelo ambiente (`--ramo-atual`) (escolha do agente): o ambiente
+  só deixa enviar para `claude/zen-hamilton-ezyxij`.
 
 ## Verificação
 

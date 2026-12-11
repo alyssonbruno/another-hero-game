@@ -1,48 +1,63 @@
 # Estado do projeto
 
-**Última atualização:** 2026-12-03, na sessão [2026-12-03-01 (ajustes da integração contínua)](2026-12-03-01-ajustes-da-integracao.md)
+**Última atualização:** 2026-12-11, na sessão [2026-12-11-01 (fundação do projeto do jogo)](2026-12-11-01-fundacao-do-jogo.md)
 
 Este painel é o retrato de agora. O que cada sessão fez está nos [logs](README.md).
 
 ## Resumo
 
-O repositório é um modelo para trabalhar com agentes de IA: instruções num `AGENTS.md` enxuto,
-skills, registros de decisão (ADRs), logs de sessão, testes da própria estrutura e guard rails.
-A primeira sessão criou tudo isso e passou por uma revisão independente em oito dimensões. O
-conjunto está pronto para o primeiro merge.
+O repositório guarda o jogo: um RPG em turnos para Android e iOS, com servidor em Go e cliente em
+Godot, que também serve de estudo de caso em aulas. O design e a arquitetura estão na versão 0.2,
+em [`docs/design/`](../design/), com as regras reprovadas na simulação marcadas e as decisões
+pendentes listadas. O código ainda é só o esqueleto: o teste de Sorte no servidor e o projeto do
+cliente com o executor de testes. O processo de trabalho veio do modelo de repositório e continua
+valendo.
 
 ## O que funciona
 
-- As ferramentas de processo: abrir e encerrar a sessão, criar, aceitar e revogar ADRs, gerar
-  os índices e criar as pontes para outras ferramentas. Todas rodam só com a biblioteca padrão
-  do Python.
-- Dezessete verificações do repositório, entre elas `formato` (as conferências básicas de
-  arquivo) e `historico` (o dado protegido que um commit do ramo gravou, mesmo já apagado).
-- Os ganchos do git próprios, instalados por `tools/ganchos.py instalar`, sem rede e sem pacote.
-- A guarda de comandos, para ligar ao gancho de pré-execução da ferramenta do agente.
-- O varredor de dados protegidos, que vê credencial com e sem aspas, CPF, cartão e e-mail, e
-  diz o que não leu. O que ele não vê está no texto de abertura de `tools/dados_sensiveis.py`.
-- As doze skills, com os scripts de PDF.
-- Os contornos para trabalhar sem o uv e sem terminal
-  ([`docs/processo/contornos.md`](../processo/contornos.md)).
-- A integração contínua em Linux, macOS e Windows, mais um trabalho sem o uv. Os cinco trabalhos
-  passaram no PR da fundação.
+- As ferramentas de processo do modelo: sessões, ADRs, índices, pontes, ganchos do git, guarda de
+  comandos e varredor de dados.
+- Dezoito verificações do repositório, entre elas a `versoes`, que reprova a troca de linha do Go,
+  do Godot e do PostgreSQL.
+- A suíte de testes: 2636 testes passando no Linux.
+- O pacote `server/internal/sorte` (regra R-SOR-02), testado com o Go 1.24 desta máquina.
+- O GDScript do cliente passa no `gdformat` e no `gdlint`.
+- O `compose.yaml` do PostgreSQL 18 é válido.
 
 ## O que está quebrado ou não foi testado
 
-- As ferramentas e os testes não rodaram em Windows nem em macOS fora da integração contínua.
-  Os ganchos próprios e a ponte copiada foram exercitados de ponta a ponta só no Linux.
-- A regra de proteção do ramo principal no servidor ainda não foi ligada.
-- O varredor não vê nome próprio, imagem nem contexto, e erra para os dois lados.
+- Os fluxos `verificar.yml` e `deploy.yml` foram conferidos só por leitura. Nenhum rodou ainda no
+  serviço de hospedagem.
+- O Go 1.27 e o Godot 4.7.2 não rodaram fora da integração contínua: o executor de testes do
+  cliente e a importação do projeto nunca rodaram.
+- A suíte de testes não rodou em Windows nem em macOS fora da integração contínua.
+- Não se sabe se o bot de atualização respeita o `ignore` de versão maior nos PRs de segurança. A
+  verificação `versoes` cobre o Go, o Godot e o PostgreSQL, mas não os pacotes Python nem as
+  ações.
+- A regra de proteção do ramo principal no servidor não foi confirmada.
+- O varredor de dados acusa indícios nos documentos de design (raças e genética do jogo) a cada
+  edição.
+- Os sistemas de jogo ainda não têm código, e o GDD tem lacunas para o lançamento (Seção 10).
 
 ## Pendências
 
 - [ ] (responsável) Ligar a proteção do ramo principal no servidor, como diz
-  [`proteger-o-ramo-principal.md`](../processo/proteger-o-ramo-principal.md), e anotar a data
-  no log da sessão seguinte.
-- [ ] (responsável) Revisar e mesclar o PR das sessões 2026-12-02-01 e 2026-12-03-01.
+  [`proteger-o-ramo-principal.md`](../processo/proteger-o-ramo-principal.md), exigindo o resultado
+  `Portão`, e anotar a data no log da sessão seguinte.
+- [ ] (responsável) Rodar o fluxo `Deploy` à mão no ramo da sessão 2026-12-11-01 antes do merge e
+  revisar e mesclar o PR #2.
+- [ ] (responsável) Decidir D-01 (longevidade e morte), D-02 (escala de dano e HP) e as metas da
+  Seção 8.6 do [GDD](../design/GDD.md) (perguntar).
+- [ ] (responsável) Decidir as dúvidas A1 a A5 do [guia de arquitetura](../design/ARQUITETURA.md),
+  que traz as recomendações (perguntar).
+- [ ] (responsável) Decidir as outras decisões pendentes do GDD, D-04 a D-16, com prioridade para
+  D-13 (público e classificação indicativa), D-14 (licença de assets e marca) e D-16
+  (monetização) (perguntar).
+- [ ] (responsável) Decidir se os documentos de design ganham uma liberação permanente no varredor
+  de dados ou se seguem liberados a cada commit (perguntar).
 
 ## Decisões
 
-As decisões estão no [índice das ADRs](../adr/README.md). Só as de status `Aceita` valem. Hoje
-as treze estão aceitas.
+As decisões estão no [índice das ADRs](../adr/README.md). Só as de status `Aceita` valem. Hoje as
+dezesseis estão aceitas; as três últimas (0014 a 0016) definem a pilha, a divisão das verificações
+entre o PR e o deploy e as versões fixadas.

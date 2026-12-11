@@ -1,7 +1,7 @@
 # Sessão 2026-12-11-01: Fundação do projeto do jogo
 
 - **Data:** 2026-12-11
-- **Situação:** aberta
+- **Situação:** encerrada
 - **Ramo:** `sessao/2026-12-11-01-fundacao-do-jogo`
 - **Commit base:** `71fb312ef1e1`
 - **Log anterior:** [2026-12-03-01 (ajustes-da-integracao)](2026-12-03-01-ajustes-da-integracao.md)

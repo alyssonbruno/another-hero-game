@@ -1,7 +1,7 @@
 # Sessão 2026-12-11-04: D-17: regras da fusão de diários
 
 - **Data:** 2026-12-11
-- **Situação:** aberta
+- **Situação:** encerrada
 - **Ramo:** `claude/zen-hamilton-ezyxij`
 - **Commit base:** `a235d22c738a`
 - **Log anterior:** [2026-12-11-03 (pendencias-do-gdd)](2026-12-11-03-pendencias-do-gdd.md)

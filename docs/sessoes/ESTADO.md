@@ -1,17 +1,17 @@
 # Estado do projeto
 
-**Última atualização:** 2026-12-11, na sessão [2026-12-11-03 (pendências do GDD v0.2 e da arquitetura)](2026-12-11-03-pendencias-do-gdd.md)
+**Última atualização:** 2026-12-11, na sessão [2026-12-11-04 (D-17: regras da fusão de diários)](2026-12-11-04-fusao-de-diarios.md)
 
 Este painel é o retrato de agora. O que cada sessão fez está nos [logs](README.md).
 
 ## Resumo
 
 O repositório guarda o jogo: um RPG em turnos para Android e iOS, com servidor em Go e cliente em
-Godot, que também serve de estudo de caso em aulas. O design e a arquitetura estão na versão 0.3,
-em [`docs/design/`](../design/): as decisões pendentes da v0.2 foram tomadas, com a análise em
+Godot, que também serve de estudo de caso em aulas. O design e a arquitetura estão na versão 0.4,
+em [`docs/design/`](../design/): as decisões de design estão tomadas, com a análise em
 [`PENDENCIAS.md`](../design/PENDENCIAS.md) e os números no laboratório
-[`decisoes_lab.py`](../design/simulacao/decisoes_lab.py). Restam a D-17 (fusão de diários), a
-D-13 (provisória) e a META-05. O código ainda é só o esqueleto: o teste de Sorte no servidor e o
+[`decisoes_lab.py`](../design/simulacao/decisoes_lab.py). Restam a D-13 (provisória) e a
+META-05. O código ainda é só o esqueleto: o teste de Sorte no servidor e o
 projeto do cliente com o executor de testes.
 
 ## O que funciona
@@ -37,18 +37,15 @@ projeto do cliente com o executor de testes.
   sem habilidades.
 - Fatos externos das ADRs 0018, 0021 e 0022 ainda sem fonte lida (Magalu Cloud, gRPC no Godot,
   CC BY-NC e marca).
-- Os sistemas de jogo ainda não têm código.
+- Os sistemas de jogo ainda não têm código; a fusão de diários (GDD v0.4) foi conferida só por
+  leitura e por exemplo.
 
 ## Pendências
 
-- [ ] (responsável) Revisar e mesclar o PR da sessão 2026-12-11-03.
+- [ ] (responsável) Revisar e mesclar o PR da sessão 2026-12-11-04.
 - [ ] (responsável) Ligar a proteção do ramo principal no servidor, como diz
   [`proteger-o-ramo-principal.md`](../processo/proteger-o-ramo-principal.md), exigindo o resultado
   `Portão`, e anotar a data no log da sessão seguinte.
-- [ ] (responsável) Decidir a D-17, as regras da fusão de diários do [GDD](../design/GDD.md)
-  (perguntar).
-- [ ] (responsável) O lore pede Silvanos longevos? Um ajuste racial precisa caber na META-07
-  (perguntar).
 - [ ] (responsável) Especificar as habilidades de profissão (GDD, Seção 10, item 7) e medir de
   novo a META-05.
 - [ ] (agente) Ler a Lei 15.211/2025 e o guia da classificação indicativa com fontes conferidas e

@@ -28,5 +28,8 @@ A tabela abaixo é gerada. Não a edite: rode `uv run python tools/indices.py`.
 | 0011 | [Pontes para ferramentas por script neutro](0011-pontes-para-ferramentas-por-script-neutro.md) | Aceita | 2026-12-02 |
 | 0012 | [Contornos para trabalhar sem o uv e sem terminal](0012-contornos-para-trabalhar-sem-o-uv-e-sem-terminal.md) | Aceita | 2026-12-02 |
 | 0013 | [Barrar dado protegido antes do serviço de IA e do git](0013-barrar-dado-protegido-antes-do-servico-de-ia-e-do-git.md) | Aceita | 2026-12-03 |
+| 0014 | [Servidor em Go e cliente em Godot](0014-servidor-em-go-e-cliente-em-godot.md) | Proposta | 2026-12-11 |
+| 0015 | [Verificações leves no PR e pesadas no deploy](0015-verificacoes-leves-no-pr-e-pesadas-no-deploy.md) | Proposta | 2026-12-11 |
+| 0016 | [Versões fixadas e sem subida automática de versão maior](0016-versoes-fixadas-e-sem-subida-automatica-de-versao-maior.md) | Proposta | 2026-12-11 |
 
 <!-- indice:fim -->

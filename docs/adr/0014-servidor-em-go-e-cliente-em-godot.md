@@ -1,12 +1,12 @@
 # ADR 0014: Servidor em Go e cliente em Godot
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-11
 - **Sessão:** [2026-12-11-01](../sessoes/2026-12-11-01-fundacao-do-jogo.md)
 - **Quem decidiu:** a pessoa responsável escolheu a pilha no guia de arquitetura que escreveu
   (versão 0.1, anexada ao pedido 1 da sessão) e pediu no pedido 3 que o repositório fosse
-  ajustado "para as linguagens Go e Godot". A organização das pastas é proposta do agente, à
-  espera de aceite
+  ajustado "para as linguagens Go e Godot". A organização das pastas é proposta do agente, que a
+  pessoa responsável aceitou na sessão; a resposta está no log
 
 ## Contexto
 

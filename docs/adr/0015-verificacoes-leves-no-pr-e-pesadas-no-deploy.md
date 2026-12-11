@@ -1,12 +1,12 @@
 # ADR 0015: Verificações leves no PR e pesadas no deploy
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-11
 - **Sessão:** [2026-12-11-01](../sessoes/2026-12-11-01-fundacao-do-jogo.md)
 - **Quem decidiu:** a pessoa responsável, no pedido 3 da sessão ("manter as verificações pesadas
   no deploy; manter no ci a verificação de consistência do código e da estrutura das sessões").
-  A régua que separa o leve do pesado e a divisão dos trabalhos são proposta do agente, à espera
-  de aceite
+  A régua que separa o leve do pesado e a divisão dos trabalhos são proposta do agente, que a
+  pessoa responsável aceitou na sessão; a resposta está no log
 
 ## Contexto
 

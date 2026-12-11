@@ -1,12 +1,12 @@
 # ADR 0016: Versões fixadas e sem subida automática de versão maior
 
-- **Status:** Proposta
+- **Status:** Aceita
 - **Data:** 2026-12-11
 - **Sessão:** [2026-12-11-01](../sessoes/2026-12-11-01-fundacao-do-jogo.md)
 - **Quem decidiu:** a pessoa responsável, no pedido 3 da sessão ("fixe as versões para que o bot
   de segurança não suba versões maiores (tive problemas com o postgres)"). O mecanismo (a
-  verificação `versoes` e o que conta como "linha" no Go e no Godot) é proposta do agente, à
-  espera de aceite
+  verificação `versoes` e o que conta como "linha" no Go e no Godot) é proposta do agente, que a
+  pessoa responsável aceitou na sessão; a resposta está no log
 
 ## Contexto
 

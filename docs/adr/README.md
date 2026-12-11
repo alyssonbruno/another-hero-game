@@ -31,5 +31,12 @@ A tabela abaixo é gerada. Não a edite: rode `uv run python tools/indices.py`.
 | 0014 | [Servidor em Go e cliente em Godot](0014-servidor-em-go-e-cliente-em-godot.md) | Aceita | 2026-12-11 |
 | 0015 | [Verificações leves no PR e pesadas no deploy](0015-verificacoes-leves-no-pr-e-pesadas-no-deploy.md) | Aceita | 2026-12-11 |
 | 0016 | [Versões fixadas e sem subida automática de versão maior](0016-versoes-fixadas-e-sem-subida-automatica-de-versao-maior.md) | Aceita | 2026-12-11 |
+| 0017 | [Simulador duplo em GDScript e Go com vetores-ouro](0017-simulador-duplo-em-gdscript-e-go-com-vetores-ouro.md) | Aceita | 2026-12-11 |
+| 0018 | [Hospedagem portável entre AWS e Magalu Cloud](0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md) | Aceita | 2026-12-11 |
+| 0019 | [Arte e som gerados no desenvolvimento com curadoria](0019-arte-e-som-gerados-no-desenvolvimento-com-curadoria.md) | Aceita | 2026-12-11 |
+| 0020 | [Áudio gerado no GCP](0020-audio-gerado-no-gcp.md) | Aceita | 2026-12-11 |
+| 0021 | [Comunicação por gRPC com protobuf](0021-comunicacao-por-grpc-com-protobuf.md) | Aceita | 2026-12-11 |
+| 0022 | [Assets, nome e marca sob CC BY-NC 4.0](0022-assets-nome-e-marca-sob-cc-by-nc-4-0.md) | Aceita | 2026-12-11 |
+| 0023 | [Liberar termos de ficção em docs/design no varredor](0023-liberar-termos-de-ficcao-em-docs-design-no-varredor.md) | Proposta | 2026-12-11 |
 
 <!-- indice:fim -->

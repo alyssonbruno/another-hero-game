@@ -4,7 +4,7 @@
 - **Data:** 2026-12-11
 - **Sessão:** [2026-12-11-03](../sessoes/2026-12-11-03-pendencias-do-gdd.md)
 - **Quem decidiu:** a pessoa responsável, que aceitou a recomendação A3 do guia de arquitetura
-  (resposta "Todo áudio no GCP", item 22 de o log da sessão 2026-12-11-03, em "Decisões e porquês")
+  (resposta "Todo áudio no GCP", item 22 do log da sessão 2026-12-11-03, em "Decisões e porquês")
 
 ## Contexto
 

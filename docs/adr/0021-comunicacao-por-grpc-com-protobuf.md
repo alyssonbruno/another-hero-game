@@ -4,7 +4,7 @@
 - **Data:** 2026-12-11
 - **Sessão:** [2026-12-11-03](../sessoes/2026-12-11-03-pendencias-do-gdd.md)
 - **Quem decidiu:** a pessoa responsável (respostas "Usar o protobuf como protocolo de comunicação" e
-  "gRPC", itens 18 e 21 de o log da sessão 2026-12-11-03, em "Decisões e porquês")
+  "gRPC", itens 18 e 21 do log da sessão 2026-12-11-03, em "Decisões e porquês")
 
 ## Contexto
 

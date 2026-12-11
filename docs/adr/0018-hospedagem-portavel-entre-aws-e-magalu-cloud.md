@@ -4,7 +4,7 @@
 - **Data:** 2026-12-11
 - **Sessão:** [2026-12-11-03](../sessoes/2026-12-11-03-pendencias-do-gdd.md)
 - **Quem decidiu:** a pessoa responsável (respostas "O padrão de hospedagem é AWS ou Magalu Cloud" e
-  "Portável nas duas", itens 18 e 20 de o log da sessão 2026-12-11-03, em "Decisões e porquês")
+  "Portável nas duas", itens 18 e 20 do log da sessão 2026-12-11-03, em "Decisões e porquês")
 
 ## Contexto
 

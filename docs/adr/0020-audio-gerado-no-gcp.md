@@ -4,7 +4,7 @@
 - **Data:** 2026-12-11
 - **Sessão:** [2026-12-11-03](../sessoes/2026-12-11-03-pendencias-do-gdd.md)
 - **Quem decidiu:** a pessoa responsável (respostas "os áudios serão gerados no GCP" e "Todo áudio no
-  GCP", itens 18 e 22 de o log da sessão 2026-12-11-03, em "Decisões e porquês")
+  GCP", itens 18 e 22 do log da sessão 2026-12-11-03, em "Decisões e porquês")
 
 ## Contexto
 

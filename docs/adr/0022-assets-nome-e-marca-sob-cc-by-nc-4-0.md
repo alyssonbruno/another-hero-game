@@ -4,7 +4,7 @@
 - **Data:** 2026-12-11
 - **Sessão:** [2026-12-11-03](../sessoes/2026-12-11-03-pendencias-do-gdd.md)
 - **Quem decidiu:** a pessoa responsável (respostas "Tudo em CC BY-NC" e "Arte, áudio, nome e marca",
-  itens 16 e 19 de o log da sessão 2026-12-11-03, em "Decisões e porquês")
+  itens 16 e 19 do log da sessão 2026-12-11-03, em "Decisões e porquês")
 
 ## Contexto
 

@@ -5,21 +5,30 @@
 - **Ramo:** `claude/zen-hamilton-ezyxij`
 - **Commit base:** `a235d22c738a`
 - **Log anterior:** [2026-12-11-03 (pendencias-do-gdd)](2026-12-11-03-pendencias-do-gdd.md)
-- **Participantes:** <!-- preencher: quem pediu (a pessoa responsável) e o agente de IA usado, com a versão -->
+- **Participantes:** a pessoa responsável e um agente de IA (Claude Opus 5.5, no Claude Code em sessão na nuvem); o rodapé dos commits identifica a ferramenta
 
 Os commits desta sessão levam o rodapé `Sessao: 2026-12-11-04`.
 
 ## Pedidos
 
-<!-- preencher: cada pedido da pessoa responsável, na ordem em que chegou e com as palavras dela, em citação (>). Corte trechos longos com […] e troque segredos e dados pessoais por [omitido: motivo]. Pedidos que chegam no meio da sessão entram aqui, no fim da lista. -->
+1. > Abra uma nova sessão para decidir a D-17
 
 ## Objetivo
 
-<!-- preencher: o que esta sessão se propôs a fazer, em uma ou duas frases. -->
+Decidir a D-17 do GDD v0.3, as regras da fusão de diários offline de mais de um aparelho
+(R-SYNC-03), com opções, prós e contras e um exemplo numérico, e levar a decisão ao GDD e ao guia
+de arquitetura.
 
 ## Contexto herdado
 
-<!-- preencher: o que o log anterior e o ESTADO.md deixaram pendente e o que foi encontrado antes de agir. -->
+- O PR #4 (sessão 2026-12-11-03) foi mesclado. O ramo da sessão foi refeito a partir de
+  `origin/main` em `a235d22`, como manda a regra para ramo de PR já mesclado.
+- A sessão 2026-12-11-03 decidiu a D-10 como fusão de diários e criou a D-17 com quatro pontos:
+  ordem dos lotes, personagem jogado em dois aparelhos, item gasto duas vezes e Level Up resolvido
+  por um lote enquanto o outro usava os atributos antigos. Até a D-17, o servidor recusa o lote
+  que conflita.
+- Outras perguntas "(perguntar)" do painel: o lore dos Silvanos (feita nesta sessão); a D-13 e a
+  CC BY-NC com marca dependem de leitura com fontes, ainda não feita.
 
 ## O que foi feito
 

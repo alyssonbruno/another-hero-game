@@ -23,5 +23,6 @@ A tabela abaixo é gerada. Não a edite: rode `uv run python tools/indices.py`.
 | [2026-12-11-01](2026-12-11-01-fundacao-do-jogo.md) | Fundação do projeto do jogo | encerrada |
 | [2026-12-11-02](2026-12-11-02-conflito-com-o-ramo-principal.md) | Conflito do PR da fundação com o ramo principal | encerrada |
 | [2026-12-11-03](2026-12-11-03-pendencias-do-gdd.md) | Pendências do GDD v0.2 e da arquitetura | encerrada |
+| [2026-12-11-04](2026-12-11-04-fusao-de-diarios.md) | D-17: regras da fusão de diários | encerrada |
 
 <!-- indice:fim -->

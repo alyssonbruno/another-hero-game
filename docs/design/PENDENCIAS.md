@@ -384,3 +384,93 @@ contras:
 | A3 — Quando gerar arte e som | Durante o desenvolvimento, com curadoria humana | Custo previsível; autoria humana | Sem retrato único por personagem no lançamento |
 | A4 — SFX | Stable Audio Open Small, síntese procedural e bancos CC0; AudioGen vetado | Uso comercial permitido; síntese é didática | A licença da Stability tem teto de receita a acompanhar |
 | A5 — Protocolo | REST com JSON (gzip) e OpenAPI; tokens assinados pelo servidor | Fácil de ler na aula e de testar | Mais bytes que um formato binário |
+
+---
+
+## 18. D-17 — Regras da fusão de diários
+
+> Analisada na sessão [2026-12-11-04](../sessoes/2026-12-11-04-fusao-de-diarios.md), depois da
+> decisão da D-10 (fusão de diários, R-SYNC-03).
+
+**Problema.** Com uma janela offline por aparelho, dois aparelhos da mesma conta jogam em paralelo
+a partir do mesmo estado. Na sincronização, o servidor precisa juntar os dois diários. Quatro
+pontos estão abertos: a ordem dos lotes, o personagem jogado nos dois aparelhos, o item gasto
+duas vezes e o Level Up resolvido por um lote enquanto o outro ainda usava os atributos antigos.
+
+**A ideia que organiza as opções (boa para a aula):** separar o que **comuta** do que não comuta.
+
+- **Comuta:** somar. XP, drops e treino de ofício se somam, e `a + b = b + a`. Não importa qual
+  lote chega primeiro: o resultado final é o mesmo. Isso não precisa de regra de conflito.
+- **Não comuta:** gastar um recurso que acaba (poção, item único) e morrer. Aqui a ordem muda o
+  resultado. A saída clássica é **impedir o conflito antes**, reservando o recurso para um
+  aparelho (custódia), em vez de resolvê-lo depois.
+
+O GDD já tem as duas peças: a R-LVL-03 diz que uma luta vale com os atributos da época, e o
+mercado já usa custódia (guia de arquitetura, 3.4).
+
+### 18.1 Ordem dos lotes
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **(a) Ordem de chegada ao servidor — recomendada** | O servidor é a autoridade; uma fila, sem relógio do aparelho | Quem sincroniza primeiro "vence" no que não comuta |
+| (b) Relógio do aparelho | Parece a ordem "real" | O relógio do aparelho não é confiável (R-SYNC-01) e pode ser adiantado de propósito |
+| (c) Início da janela | Usa um tempo do servidor | Uma janela aberta antes, mas sincronizada depois, reescreveria o que já foi aceito |
+
+### 18.2 Personagem jogado nos dois aparelhos (inclui o Level Up)
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **(a) Permitido: os ganhos se somam — recomendada** | Generaliza a R-LVL-03: cada lote é conferido contra o retrato do personagem na abertura da sua janela; o XP e os drops se somam; o servidor recalcula o nível pelo XP total e resolve cada Level Up uma vez só | Um personagem pode render em dobro com dois aparelhos (o teto da 18.4 limita) |
+| (b) Reserva de personagem: cada personagem só joga num aparelho por vez | Nenhum conflito de personagem | Na prática, volta a "janela por personagem", que a D-10 recusou; trocar de aparelho pede estar online |
+| (c) O último lote vence e o outro é descartado | Simples | Perde progresso, o contrário do que a D-10 quis |
+
+**Exemplo (D-15: 1.000 XP por nível depois do Nível 10).** A personagem está no Nível 20 com 900
+XP quando as duas janelas abrem. O aparelho A ganha 120 XP (6 vitórias) e o B ganha 80 XP
+(4 vitórias), os dois com os atributos do Nível 20.
+
+| Ordem | Depois do 1º lote | Depois do 2º lote |
+|---|---|---|
+| A, depois B | 1.020 XP: resolve o Level Up 21, sobram 20 | 100 XP no Nível 21 |
+| B, depois A | 980 XP: nenhum Level Up | 1.100 XP: resolve o Level Up 21, sobram 100 |
+
+Nos dois casos: Nível 21 com 100 XP, porque `900 + 120 + 80 = 1.100`. As 4 lutas do B valem com os
+atributos do Nível 20, mesmo que o A tenha resolvido o Level Up antes (R-LVL-03).
+
+**O caso que não comuta: a morte.** Se o Level Up resolvido no lote de A mata a personagem pela
+velhice (R-FAM-09), as lutas dela no lote de B continuam válidas e os drops ficam, mas o XP dela
+se perde (como na D-11). Os outros membros da party ganham normalmente.
+
+### 18.3 Item gasto duas vezes
+
+Exemplo: a conta tem 5 poções. Sem regra, A gasta 4 e B gasta 3: 7 poções de um estoque de 5.
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **(a) Custódia automática por janela — recomendada** | A janela que abre leva para o aparelho os itens livres da conta; a seguinte leva o que sobrou. Ninguém gasta o que não está no seu aparelho, e o conflito não existe. Quem joga num aparelho só não nota nada | O segundo aparelho pode abrir sem poções; os itens voltam ao servidor só na sincronização |
+| (b) Custódia escolhida pelo jogador | Ele divide (3 poções para A, 2 para B) | Uma tela a mais ao abrir cada janela |
+| (c) Saldo negativo vira dívida | Nada se recusa | A dívida pede regra de cobrança e vira brecha |
+| (d) Recusar o lote que estoura o saldo | Simples | Perde o lote inteiro (R-SYNC-07), o contrário do que a D-10 quis |
+
+- **Os drops** ganhos num aparelho ficam na custódia daquela janela até a sincronização.
+- **Equipamento** vestido por um personagem não se gasta: os dois aparelhos o usam. Se a troca
+  de equipamento offline for permitida, o estado final é o do último lote aceito.
+- **Mercado:** o item anunciado já está em custódia do servidor e não entra em janela nenhuma.
+
+### 18.4 Limites contra a multiplicação de aparelhos
+
+| Opção | Prós | Contras |
+|---|---|---|
+| **(a) Até 2 janelas ativas por conta; teto de XP por hora real da conta inteira — recomendada** | Celular e tablet funcionam; uma fazenda de aparelhos não multiplica o ganho: o teto da R-SYNC-05 (2.400 XP por hora real) vale para a soma dos aparelhos | Quem joga em dois aparelhos ao mesmo tempo, sem parar, bate no teto |
+| (b) Janelas ilimitadas, teto por aparelho | Liberdade total | Dez aparelhos rendem dez vezes |
+| (c) Até 3 janelas ativas | Cobre celular, tablet e outro aparelho | Mais custódia fragmentada |
+
+### Recomendação em uma frase
+
+Os lotes entram **em ordem de chegada**; o que **soma** se funde sem regra (XP, drops, treino);
+o que **se gasta** fica em **custódia da janela**; um personagem pode jogar nos dois aparelhos,
+e cada luta vale com os atributos da sua janela; **até 2 janelas** ativas e o teto de XP é **da
+conta**. Com isso, um lote só é recusado por fraude (R-SYNC-07), nunca por conflito.
+
+**Decisão do autor:** as quatro recomendações, sem mudança (respostas no log da sessão
+2026-12-11-04). Entraram no GDD v0.4 como R-SYNC-03, R-SYNC-05 e R-SYNC-08 a R-SYNC-10, e no guia
+de arquitetura v0.4 (fluxo de sincronização e modelo de dados).

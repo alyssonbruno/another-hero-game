@@ -10,7 +10,7 @@ colorama==0.4.6
     # via
     #   pytest
     #   radon
-cryptography==51.0.0
+cryptography==51.0.1
     # via pdfminer-six
 docopt-ng==0.9.0
     # via gdtoolkit
@@ -40,7 +40,7 @@ pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementati
     # via cffi
 pygments==2.21.0
     # via pytest
-pypdf==7.2.0
+pypdf==7.3.1
     # via modelo
 pypdfium2==5.15.2
     # via pdfplumber

@@ -37,6 +37,6 @@ A tabela abaixo é gerada. Não a edite: rode `uv run python tools/indices.py`.
 | 0020 | [Áudio gerado no GCP](0020-audio-gerado-no-gcp.md) | Aceita | 2026-12-11 |
 | 0021 | [Comunicação por gRPC com protobuf](0021-comunicacao-por-grpc-com-protobuf.md) | Aceita | 2026-12-11 |
 | 0022 | [Assets, nome e marca sob CC BY-NC 4.0](0022-assets-nome-e-marca-sob-cc-by-nc-4-0.md) | Aceita | 2026-12-11 |
-| 0023 | [Liberar termos de ficção em docs/design no varredor](0023-liberar-termos-de-ficcao-em-docs-design-no-varredor.md) | Proposta | 2026-12-11 |
+| 0023 | [Liberar termos de ficção em docs/design no varredor](0023-liberar-termos-de-ficcao-em-docs-design-no-varredor.md) | Aceita | 2026-12-11 |
 
 <!-- indice:fim -->

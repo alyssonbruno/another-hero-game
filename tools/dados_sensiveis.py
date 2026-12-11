@@ -1619,14 +1619,20 @@ def com_excecoes(
 ) -> tuple[list[Deteccao], str | None]:
     """Tira de um arquivo do repositório o que tem exceção registrada.
 
-    As chaves: `arquivo:trecho` e `arquivo` (para o que não foi lido) em
+    As chaves: `arquivo:trecho`, `arquivo` (para o que não foi lido) e
+    `pasta/ termo:<rótulo>` (para os indícios de termo sensível daquele rótulo
+    nos arquivos da pasta, se o arquivo não identifica pessoa) em
     privacidade.txt; `arquivo:linha` e `arquivo` (para o arquivo .env) em
     segredos.txt.
     """
+    rotulos = _rotulos_liberados(nome, excecoes) if not _tem_pessoa(deteccoes) else set()
     ficam = []
     for deteccao in deteccoes:
         if deteccao.categoria == IDENTIFICADOR and deteccao.nivel == ACHADO:
             if f"{nome}:{deteccao.trecho}" in excecoes.privacidade:
+                continue
+        elif deteccao.categoria == SENSIVEL and deteccao.nivel == INDICIO:
+            if ROTULO_DO_TIPO.get(deteccao.tipo) in rotulos:
                 continue
         elif deteccao.categoria == CREDENCIAL:
             chave = nome if deteccao.local is None else f"{nome}:{deteccao.local}"
@@ -1636,6 +1642,21 @@ def com_excecoes(
     if motivo and nome in excecoes.privacidade:
         motivo = None
     return ficam, motivo
+
+
+# Tipo da ocorrência -> rótulo da lista de termos, para a chave `pasta/ termo:<rótulo>`.
+ROTULO_DO_TIPO = {tipo: rotulo for rotulo, (_, tipo) in CATEGORIAS_DE_TERMOS.items()}
+PREFIXO_DE_TERMO = " termo:"
+
+
+def _rotulos_liberados(nome: str, excecoes: Excecoes) -> set[str]:
+    """Os rótulos de termo liberados para o arquivo pelas chaves `pasta/ termo:<rótulo>`."""
+    rotulos = set()
+    for chave in excecoes.privacidade:
+        pasta, achou, rotulo = chave.partition(PREFIXO_DE_TERMO)
+        if achou and pasta.endswith("/") and nome.startswith(pasta) and rotulo:
+            rotulos.add(rotulo.strip())
+    return rotulos
 
 
 _GUARDADO = "_varredura_de_dados_sensiveis"

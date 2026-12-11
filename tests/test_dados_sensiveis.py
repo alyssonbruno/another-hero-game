@@ -1413,6 +1413,43 @@ def test_excecao_do_arquivo_nao_lido_registra_a_conferencia(modelo, capsys):
     assert varredor.main([str(figura), str(outra)], raiz=modelo) == 1
 
 
+def test_excecao_de_termo_por_pasta_libera_so_o_rotulo_e_so_na_pasta(modelo, capsys):
+    escrever(modelo, varredor.ARQUIVO_DE_TERMOS, "religiao | crença\nsaude | febre\n")
+    escrever(modelo, "tools/excecoes/privacidade.txt", "")
+    ficcao = escrever(modelo, "docs/ficcao/cenario.md", "A crença dos elfos.\n")
+    fora = escrever(modelo, "docs/outra/notas.md", "A crença dos elfos.\n")
+    saude = escrever(modelo, "docs/ficcao/doenca.md", "Uma febre antiga.\n")
+    pessoa = escrever(modelo, "docs/ficcao/contato.md", f"A crença de {EMAIL}.\n")
+    assert varredor.main([str(ficcao)], raiz=modelo) == 1
+    capsys.readouterr()
+
+    escrever(
+        modelo,
+        "tools/excecoes/privacidade.txt",
+        "docs/ficcao/ termo:religiao | religiões inventadas do cenário\n",
+    )
+    assert varredor.main([str(ficcao)], raiz=modelo) == 0
+    assert "Nada encontrado (1 arquivo)." in capsys.readouterr().out
+    # Fora da pasta, o mesmo termo segue como indício.
+    assert varredor.main([str(fora)], raiz=modelo) == 1
+    assert "indício  sensível: termo de religião" in capsys.readouterr().out
+    # Na pasta, outro rótulo segue como indício.
+    assert varredor.main([str(saude)], raiz=modelo) == 1
+    assert "indício  sensível: termo de saúde" in capsys.readouterr().out
+    # Com pessoa identificada no arquivo, o termo vira achado e a exceção não vale.
+    assert varredor.main([str(pessoa)], raiz=modelo) == 1
+    saida = capsys.readouterr().out
+    assert "achado  sensível: termo de religião, vinculado a pessoa identificada" in saida
+    # Chave sem a barra final de pasta não libera nada.
+    escrever(
+        modelo,
+        "tools/excecoes/privacidade.txt",
+        "docs/ficcao termo:religiao | sem a barra\n",
+    )
+    assert varredor.main([str(ficcao)], raiz=modelo) == 1
+    capsys.readouterr()
+
+
 def test_preparados_fora_de_um_repositorio_git_e_erro_de_uso(tmp_path, capsys):
     escrever(tmp_path, varredor.ARQUIVO_DE_TERMOS, "saude | febre\n")
     assert varredor.main(["--preparados"], raiz=tmp_path) == 2

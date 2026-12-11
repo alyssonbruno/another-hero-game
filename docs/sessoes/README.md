@@ -20,5 +20,7 @@ A tabela abaixo é gerada. Não a edite: rode `uv run python tools/indices.py`.
 |--------|------|----------|
 | [2026-12-02-01](2026-12-02-01-fundacao-do-modelo.md) | Fundação do modelo | encerrada |
 | [2026-12-03-01](2026-12-03-01-ajustes-da-integracao.md) | Ajustes da integração contínua | encerrada |
+| [2026-12-11-01](2026-12-11-01-fundacao-do-jogo.md) | Fundação do projeto do jogo | encerrada |
+| [2026-12-11-02](2026-12-11-02-conflito-com-o-ramo-principal.md) | Conflito do PR da fundação com o ramo principal | encerrada |
 
 <!-- indice:fim -->

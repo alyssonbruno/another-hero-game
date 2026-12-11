@@ -1,0 +1,186 @@
+# Deploy: as verificações PESADAS (ADR 0015). Executam os testes, baixam o motor do jogo
+# e rodam em mais de um sistema. O deploy só pode sair depois do resultado único
+# `Liberar o deploy`, que reprova se qualquer trabalho daqui não terminou em sucesso.
+#
+# Quando roda: à mão (workflow_dispatch, inclusive num ramo de PR antes do merge) e em
+# cada etiqueta de versão `v*`.
+#
+# O que ele faz:
+#   testes     a suíte de testes das ferramentas (pytest) e as verificações, em Linux,
+#              macOS e Windows, com o ambiente do uv.lock.
+#   sem-uv     a mesma suíte instalada com venv e pip, pelos requirements-dev.txt: o
+#              degrau 2 dos contornos (docs/processo/contornos.md, ADR 0012).
+#   servidor   go test -race do servidor (server/), com o Go de server/go.mod.
+#   cliente    baixa o Godot da versão fixada, confere o SHA-512, importa o projeto
+#              (client/) e roda os testes sem tela.
+#   liberar    resume os outros num resultado só.
+#
+# A etapa que publica (servidor e pacotes das lojas) ainda não existe: ela entra depois
+# de `liberar`, quando a hospedagem for decidida (dúvida A2 de docs/design/ARQUITETURA.md).
+#
+# O que ele não faz hoje: não grava no repositório, não publica e não usa segredo. A
+# permissão é só de leitura.
+#
+# Cada ação de terceiros é fixada pelo hash do commit, com a versão no comentário. O
+# Godot é fixado pela versão e pelo SHA-512 do arquivo (ADR 0016; verificação `versoes`).
+
+name: Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# Um deploy de cada vez por referência. Um deploy em andamento não é cancelado.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Versão do uv: a mesma do verificar.yml (tests/test_ci.py confere).
+  UV_VERSAO: "0.13.12"
+  # Versão do Godot e o SHA-512 do arquivo do editor para Linux, tirado do SHA512-SUMS.txt
+  # da página de lançamento. A linha aceita está em `linhas_de_versao`, no pyproject.toml.
+  GODOT_VERSAO: "4.7.2"
+  GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  testes:
+    name: Testes das ferramentas (${{ matrix.sistema }})
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 25
+    strategy:
+      # Uma falha num sistema não cancela os outros: uma execução mostra tudo.
+      fail-fast: false
+      matrix:
+        sistema: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Instalar o uv
+        run: pipx install "uv==${UV_VERSAO}"
+
+      - name: Instalar as dependências pelo uv.lock
+        run: uv sync --locked --all-groups
+
+      - name: Rodar os testes
+        run: uv run pytest
+
+      - name: Rodar as verificações
+        if: ${{ !cancelled() }}
+        run: uv run python tools/verificar.py
+
+  sem-uv:
+    name: Testes sem o uv (Python e pip)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Criar o ambiente com venv e pip
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+
+      - name: Conferir o código (ruff check)
+        if: ${{ !cancelled() }}
+        run: .venv/bin/python -m ruff check .
+
+      - name: Conferir a formatação (ruff format)
+        if: ${{ !cancelled() }}
+        run: .venv/bin/python -m ruff format --check .
+
+      - name: Rodar os testes
+        if: ${{ !cancelled() }}
+        run: .venv/bin/python -m pytest
+
+      - name: Rodar as verificações
+        if: ${{ !cancelled() }}
+        run: .venv/bin/python tools/verificar.py
+
+  servidor:
+    name: Testes do servidor (Go)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Instalar o Go de server/go.mod
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
+        with:
+          go-version-file: server/go.mod
+          cache: false
+
+      - name: Rodar os testes com o detector de condição de corrida
+        run: go test -race -count=1 ./...
+
+  cliente:
+    name: Testes do cliente (Godot sem tela)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # O arquivo só roda depois de conferido pelo SHA-512 fixado neste fluxo.
+      - name: Baixar o Godot e conferir o SHA-512
+        run: |
+          arquivo="Godot_v${GODOT_VERSAO}-stable_linux.x86_64.zip"
+          endereco="https://github.com/godotengine/godot/releases/download/${GODOT_VERSAO}-stable/${arquivo}"
+          curl --fail --silent --show-error --location --output "${arquivo}" "${endereco}"
+          echo "${GODOT_SHA512}  ${arquivo}" | sha512sum --check --strict
+          unzip -q "${arquivo}" -d "${RUNNER_TEMP}/godot"
+          mv "${RUNNER_TEMP}/godot/Godot_v${GODOT_VERSAO}-stable_linux.x86_64" "${RUNNER_TEMP}/godot/godot"
+          rm "${arquivo}"
+
+      - name: Importar o projeto
+        run: '"${RUNNER_TEMP}/godot/godot" --headless --path client --import'
+
+      - name: Rodar os testes do cliente
+        if: ${{ !cancelled() }}
+        run: '"${RUNNER_TEMP}/godot/godot" --headless --path client --script res://testes/executar_testes.gd'
+
+  liberar:
+    name: Liberar o deploy
+    # Roda sempre e reprova se algum dos outros não terminou em sucesso.
+    if: ${{ always() }}
+    needs: [testes, sem-uv, servidor, cliente]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir o resultado dos outros trabalhos
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultado dos trabalhos: ${RESULTADOS}"
+          for resultado in ${RESULTADOS}; do
+            if [ "${resultado}" != "success" ]; then
+              echo "Um trabalho terminou em '${resultado}'. O deploy não sai."
+              exit 1
+            fi
+          done

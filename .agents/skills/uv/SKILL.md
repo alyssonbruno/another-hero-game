@@ -64,8 +64,9 @@ travadas, exportar o `uv.lock`, limpar o cache ou entender uma mensagem de erro.
 
 3. Onde ninguém está olhando (integração contínua, script), instale com `uv sync --locked`. Com
    `--locked`, o uv falha se o `uv.lock` não corresponde ao `pyproject.toml`. Sem ele, o uv
-   reescreve o `uv.lock` e segue. É assim que o fluxo
-   [`verificar.yml`](../../../.github/workflows/verificar.yml) instala.
+   reescreve o `uv.lock` e segue. É assim que os fluxos
+   [`verificar.yml`](../../../.github/workflows/verificar.yml) e
+   [`deploy.yml`](../../../.github/workflows/deploy.yml) instalam.
 
 ### Rodar um comando
 

@@ -1,0 +1,14 @@
+; Configuração do projeto Godot do cliente (ADR 0014).
+; A versão do motor fica em "config/features" e precisa estar na linha de
+; `linhas_de_versao`, no pyproject.toml (ADR 0016; verificação `versoes`).
+
+config_version=5
+
+[application]
+
+config/name="Another Hero Game"
+config/features=PackedStringArray("4.7", "Mobile")
+
+[rendering]
+
+renderer/rendering_method="mobile"

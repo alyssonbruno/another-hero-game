@@ -1,0 +1,30 @@
+# Banco de dados do servidor para o desenvolvimento local (ADR 0014 e ADR 0016).
+#
+#   podman compose up -d      (ou: docker compose up -d)
+#   podman compose down       desliga e mantém os dados no volume
+#
+# A etiqueta da imagem fixa a versão. A linha maior aceita está em `linhas_de_versao`, no
+# pyproject.toml, e a verificação `versoes` reprova a troca de linha. O bot de atualização
+# propõe só as versões de correção da mesma linha (ADR 0016).
+#
+# Só para a máquina de quem desenvolve: o banco aceita conexão sem senha e escuta só na
+# própria máquina (127.0.0.1). Hospedagem e credenciais de produção dependem da decisão A2
+# do guia de arquitetura (docs/design/ARQUITETURA.md).
+#
+# A partir da versão 18, a imagem guarda os dados em /var/lib/postgresql/<versão maior>/docker:
+# o volume vai em /var/lib/postgresql, o que permite o pg_upgrade numa troca de linha futura.
+
+services:
+  banco:
+    image: docker.io/library/postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: jogo
+      POSTGRES_USER: jogo
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dados-do-banco:/var/lib/postgresql
+
+volumes:
+  dados-do-banco:

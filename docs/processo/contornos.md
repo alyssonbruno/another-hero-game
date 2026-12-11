@@ -90,8 +90,11 @@ A verificação `requisitos` reprova quando eles ficam diferentes do `uv.lock`.
 É o caso do agente que só lê e grava arquivos, ou da pessoa que edita pela página do serviço de
 hospedagem. Nada é executado no seu lado, então:
 
-- **Quem confere é a integração contínua.** Ela roda os testes e as verificações a cada envio.
-  Leia o resultado e corrija o que ela reprovar.
+- **Quem confere é a integração contínua.** A cada envio, o fluxo leve (`verificar.yml`) roda o
+  lint e as verificações. Os testes rodam no fluxo de deploy (`deploy.yml`), que a pessoa
+  responsável pode disparar à mão
+  ([ADR 0015](../adr/0015-verificacoes-leves-no-pr-e-pesadas-no-deploy.md)). Leia o resultado e
+  corrija o que for reprovado.
 - **Os guard rails automáticos não existem aqui.** Não há ganchos, guarda de comandos nem
   varredor de dados. Valem a regra escrita de [`guard-rails.md`](guard-rails.md), a regra do
   servidor e a revisão da pessoa responsável.

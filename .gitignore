@@ -21,3 +21,13 @@ saida/
 Thumbs.db
 .idea/
 .vscode/
+
+# Godot: cache de importação e credenciais de exportação (ficam em .godot/), e pacotes gerados
+.godot/
+client/exportar/
+*.apk
+*.aab
+*.ipa
+
+# Go: binários gerados
+server/bin/

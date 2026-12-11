@@ -15,3 +15,11 @@ indent_size = 4
 [*.md]
 # Dois espaços no fim da linha são quebra de linha em Markdown.
 trim_trailing_whitespace = false
+
+[{*.go,go.mod}]
+# O gofmt indenta com tabulação.
+indent_style = tab
+
+[*.gd]
+# O gdformat indenta com tabulação.
+indent_style = tab

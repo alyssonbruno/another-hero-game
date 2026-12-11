@@ -37,11 +37,18 @@ GDD.
 
 ## O que foi feito
 
-<!-- preencher: lista objetiva das entregas, com links para os arquivos e as ADRs. Atualize a cada entrega. -->
+- [`docs/design/simulacao/decisoes_lab.py`](../design/simulacao/decisoes_lab.py): laboratório das
+  decisões pendentes, com as fórmulas na forma inteira do GDD. Mede quatro modelos de velhice
+  (D-01), a Sorte exata por programação dinâmica e por dinastia (META-04) e o TTK e a vitória por
+  raça com o ATB por eventos (D-02, META-03, META-05). Saída em
+  [`decisoes_resultados.txt`](../design/simulacao/decisoes_resultados.txt).
+- [`docs/design/PENDENCIAS.md`](../design/PENDENCIAS.md): cada pendência do GDD e da arquitetura
+  com opções, prós e contras, cálculo e recomendação.
 
 ## Em andamento
 
-<!-- preencher: o que ainda está sendo feito. Ao encerrar, escreva "Nada." -->
+- Apresentar as pendências à pessoa responsável e registrar as respostas.
+- Propor a forma da liberação permanente de `docs/design/` no varredor.
 
 ## Decisões e porquês
 
@@ -73,7 +80,14 @@ GDD.
 
 ## Problemas e lições
 
-<!-- preencher: erros, bloqueios e surpresas, com o contorno, e o que a próxima sessão deve saber. Escreva "Nenhum." se não houve. -->
+- **Consertar o TTK revelou raças dominantes.** Nas opções do GDD para a D-02, uma raça vence de
+  67% a 75% dos duelos: os Fluvianos (VEL 3) quando o dano é linear, os Terranos (FOR 3) quando é
+  quadrático. A "soma 14" iguala os tetos, mas não o valor de cada atributo, que depende da
+  fórmula. A opção (4), base por nível, foi criada nesta sessão para isso e reduz o problema sem
+  resolvê-lo (META-05 segue reprovada).
+- **A herança de Sorte pesa pouco.** No lab, as dinastias chegam ao equilíbrio em duas gerações,
+  e o pareamento seletivo quase não muda o resultado: a divisão por 4 da R-GEN-07 corta pela
+  metade a Sorte somada dos pais.
 
 ## Pendências
 

@@ -1,13 +1,13 @@
 # Estado do projeto
 
-**Última atualização:** 2026-12-11, na sessão [2026-12-11-04 (D-17: regras da fusão de diários)](2026-12-11-04-fusao-de-diarios.md)
+**Última atualização:** 2026-12-13, na sessão [2026-12-13-01 (retirada do casamento e da família)](2026-12-13-01-sem-casamento.md)
 
 Este painel é o retrato de agora. O que cada sessão fez está nos [logs](README.md).
 
 ## Resumo
 
 O repositório guarda o jogo: um RPG em turnos para Android e iOS, com servidor em Go e cliente em
-Godot, que também serve de estudo de caso em aulas. O design e a arquitetura estão na versão 0.4,
+Godot, que também serve de estudo de caso em aulas. O design e a arquitetura estão na versão 0.5, sem casamento e sem família (D-18),
 em [`docs/design/`](../design/): as decisões de design estão tomadas, com a análise em
 [`PENDENCIAS.md`](../design/PENDENCIAS.md) e os números no laboratório
 [`decisoes_lab.py`](../design/simulacao/decisoes_lab.py). Restam a D-13 (provisória) e a
@@ -21,7 +21,8 @@ projeto do cliente com o executor de testes.
 - Dezoito verificações do repositório, entre elas a `versoes`.
 - A suíte de testes: 2634 testes passando no Linux (3 pulados, do grupo opcional `tabelas`).
 - O varredor libera por pasta os termos de ficção (ADR 0023): `docs/design/` varre limpo.
-- O laboratório das decisões roda com a biblioteca padrão e reproduz os números do GDD v0.3.
+- O laboratório das decisões roda com a biblioteca padrão e reproduz o `decisoes_resultados.txt`;
+  os números da Sorte sem herança, no GDD v0.5, saem dele.
 - O pacote `server/internal/sorte` (regra R-SOR-02), testado com o Go 1.24 desta máquina.
 - O GDScript do cliente passa no `gdformat` e no `gdlint`.
 - O `compose.yaml` do PostgreSQL 18 é válido.
@@ -39,10 +40,14 @@ projeto do cliente com o executor de testes.
   CC BY-NC e marca).
 - Os sistemas de jogo ainda não têm código; a fusão de diários (GDD v0.4) foi conferida só por
   leitura e por exemplo.
+- O bot de atualização pode propor de novo subidas de `lark` e `mando` que o `gdtoolkit` não
+  aceita (o PR #3 quebrou a verificação `requisitos` no ramo principal; consertado nesta sessão).
 
 ## Pendências
 
-- [ ] (responsável) Revisar e mesclar o PR da sessão 2026-12-11-04.
+- [ ] (responsável) Revisar e mesclar o PR #6, da sessão 2026-12-13-01.
+- [ ] (responsável) Decidir se o bot de atualização ignora `lark` e `mando` enquanto o `gdtoolkit`
+  os fixar (perguntar): (a) `ignore` no `.github/dependabot.yml` (recomendada); (b) fechar à mão.
 - [ ] (responsável) Ligar a proteção do ramo principal no servidor, como diz
   [`proteger-o-ramo-principal.md`](../processo/proteger-o-ramo-principal.md), exigindo o resultado
   `Portão`, e anotar a data no log da sessão seguinte.
@@ -60,4 +65,4 @@ As decisões estão no [índice das ADRs](../adr/README.md). Só as de status `A
 23 estão aceitas; as sete últimas (0017 a 0023) decidem o simulador duplo, a hospedagem portável
 entre AWS e Magalu Cloud, a geração de arte e som no desenvolvimento, o áudio no GCP, o gRPC com
 protobuf, a licença CC BY-NC 4.0 dos assets e a liberação dos termos de ficção no varredor. As
-decisões de design do jogo estão no GDD v0.3, Seção 11.
+decisões de design do jogo estão no GDD v0.5, Seção 11.

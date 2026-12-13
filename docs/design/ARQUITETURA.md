@@ -1,7 +1,7 @@
 # Guia de Arquitetura Básica — Projeto RPG Mobile
 
-> **Versão:** 0.4 (fusão de diários) — 11/12/2026
-> **Referência de design:** [GDD](GDD.md) v0.4 (os IDs `R-XXX-nn` citados aqui estão definidos lá).
+> **Versão:** 0.5 (sem casamento e sem família) — 13/12/2026
+> **Referência de design:** [GDD](GDD.md) v0.5 (os IDs `R-XXX-nn` citados aqui estão definidos lá).
 > **Decisões já registradas:** [ADR 0014](../adr/0014-servidor-em-go-e-cliente-em-godot.md) (pilha e pastas), [ADR 0015](../adr/0015-verificacoes-leves-no-pr-e-pesadas-no-deploy.md) (verificações no PR e no deploy) e [ADR 0016](../adr/0016-versoes-fixadas-e-sem-subida-automatica-de-versao-maior.md) (versões fixadas). As dúvidas A1–A5 da Seção 8 foram decididas na sessão 2026-12-11-03: [ADR 0017](../adr/0017-simulador-duplo-em-gdscript-e-go-com-vetores-ouro.md) (simulador), [ADR 0018](../adr/0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md) (hospedagem), [ADR 0019](../adr/0019-arte-e-som-gerados-no-desenvolvimento-com-curadoria.md) (quando gerar arte e som), [ADR 0020](../adr/0020-audio-gerado-no-gcp.md) (áudio) e [ADR 0021](../adr/0021-comunicacao-por-grpc-com-protobuf.md) (protocolo); a licença dos assets está na [ADR 0022](../adr/0022-assets-nome-e-marca-sob-cc-by-nc-4-0.md).
 
 ## Histórico de versões
@@ -12,6 +12,7 @@
 | 0.2 | 1. Fatos sobre tecnologias conferidos e corrigidos (Nano Banana 3, Lyria, licença do AudioGen, versão do Godot, API alvo do Android). 2. Antifraude ampliado: semente de encontros, relógio do servidor, janela única, `sim_version`, idempotência. 3. HMAC no cliente removido. 4. Armadilhas de determinismo entre Godot e Go. 5. Esboço do modelo de dados. 6. Segredos e licenças. 7. Checklist de lançamento. 8. Dúvidas A1–A5 com **recomendação** (a decisão continua com o autor). |
 | 0.3 | A1–A5 decididas pelo autor (ADRs 0017 a 0021): hospedagem portável entre AWS e Magalu Cloud no lugar do GCP; gRPC com protobuf no lugar de REST e JSON; todo o áudio gerado no GCP. Janela offline por aparelho, com fusão de diários (GDD R-SYNC-03). |
 | 0.4 | Fusão de diários (GDD D-17): até 2 janelas ativas por conta, lotes em ordem de chegada, custódia de itens por janela e teto de XP da conta inteira. |
+| 0.5 | Sem casamento e sem família (GDD D-18): sai o pacote `genetics/`, as tabelas `lineage` e `marriages` e a anonimização da genealogia; o mercado é a única transação entre duas contas. |
 
 ---
 
@@ -52,8 +53,8 @@
 |                  SERVIDOR AUTORITATIVO (GO)                            |
 | - Verifica token, relógio do servidor, orçamento de tempo              |
 | - Regera encontros pela semente; re-simula com a mesma sim_version     |
-| - RNG do servidor (crypto/rand) para Level Up, genética, drops, morte  |
-| - Transações ACID: casamento entre contas, mercado com custódia        |
+| - RNG do servidor (crypto/rand) para Level Up, drops e morte           |
+| - Transações ACID: mercado entre contas, com custódia                  |
 | - Carrega /config/mock (público) ou /config/official (injetado no deploy)|
 +-----------------------------------------------------------------------+
 ```
@@ -97,10 +98,9 @@
   │   ├── encounter/        # geração determinística de encontros a partir da semente
   │   ├── sync/             # validação de lotes, idempotência, orçamento de tempo, Baú
   │   ├── progression/      # Level Up, Maestria, Sorte, velhice/morte
-  │   ├── genetics/         # casamento, herança (soma 14)
   │   ├── market/           # anúncios com custódia, compra/venda, rankings
   │   ├── social/           # denúncia, bloqueio, filtro de nomes
-  │   ├── account/          # autenticação, exclusão de conta + anonimização da genealogia
+  │   ├── account/          # autenticação, exclusão de conta
   │   └── configloader/     # carrega e VALIDA (schema) mock/official
   ├── migrations/           # SQL versionado
   └── api/proto/            # contrato gRPC com o cliente (ADR 0021)
@@ -135,10 +135,8 @@ offline_windows(id, account_id, device_id, seed, starts_at, expires_at, active) 
 window_snapshots(window_id, character_id, level, xp, attrs..., equipment...)      -- retrato na abertura (R-SYNC-09)
 window_custody(window_id, item_id, quantity)                                       -- itens levados pela janela (R-SYNC-10)
 sync_batches(id, account_id, window_id, received_at, status, response_hash)       -- idempotência
-characters(id, account_id, race_lineage, sex, profession, level, attrs..., caps..., old_age_level, alive)
+characters(id, account_id, race, sex, profession, level, attrs..., caps..., old_age_level, alive)
 character_secrets(character_id, luck_permille, mastery_permille)                   -- nunca exposta pela API
-lineage(child_id, mother_id NULL, father_id NULL)                                  -- NULL = Ancestral Desconhecido
-marriages(id, char_a, char_b, started_at, ended_at, end_reason)
 items(id, owner_account_id, template_id, ...)
 market_listings(id, item_id, seller_account_id, price, status)                     -- item em CUSTÓDIA do servidor
 reports(id, reporter, target, kind, status) / blocks(account_id, blocked_account_id)
@@ -191,7 +189,7 @@ reports(id, reporter, target, kind, status) / blocks(account_id, blocked_account
 |---|---|
 | Android: target **API 36** (obrigatório para apps novos desde 31/08/2026) | Google Play |
 | iOS: build em macOS com Xcode; conta no Apple Developer Program | Apple |
-| **Exclusão de conta dentro do app** + anonimização da genealogia | Apple 5.1.1(v), LGPD, GDD R-SOC-03 |
+| **Exclusão de conta dentro do app** | Apple 5.1.1(v), LGPD, GDD R-SOC-03 |
 | Filtro de nomes, **denúncia**, **bloqueio**, contato publicado | Apple 1.2, GDD R-SOC-01 |
 | Nada aleatório à venda | ECA Digital, GDD R-SOC-04 |
 | Classificação indicativa (ClassInd/IARC) | GDD `D-13` |
@@ -222,7 +220,7 @@ reports(id, reporter, target, kind, status) / blocks(account_id, blocked_account
 **Decidido: hospedagem portável entre AWS e Magalu Cloud, com PostgreSQL** ([ADR 0018](../adr/0018-hospedagem-portavel-entre-aws-e-magalu-cloud.md)). A v0.2 recomendava Cloud Run (GCP); o padrão de hospedagem do autor é AWS ou Magalu Cloud.
 
 * O servidor Go roda em **contêiner**; o banco é **PostgreSQL gerenciado**. Nada de serviço exclusivo de um provedor: o que muda entre eles entra por configuração.
-* Casamento e mercado são transações entre **duas contas**: Postgres com `SELECT … FOR UPDATE` resolve isso de forma direta.
+* O mercado faz transações entre **duas contas**: Postgres com `SELECT … FOR UPDATE` resolve isso de forma direta. *(v0.4: o casamento também; saiu na v0.5.)*
 * **Ambiente local:** `podman compose up` (Postgres + servidor).
 * **A conferir:** os serviços de contêiner e de PostgreSQL gerenciado da Magalu Cloud e o armazenamento compatível com S3, numa sessão com fontes.
 

@@ -1,6 +1,6 @@
 # Game Design Document (GDD) — Projeto RPG Mobile (Título Provisório)
 
-> **Versão:** 0.4 (regras da fusão de diários) — 11/12/2026
+> **Versão:** 0.5 (sem casamento e sem família) — 13/12/2026
 > **Plataformas-alvo:** Android (Google Play) e iOS (App Store)
 > **Duplo propósito:** produto comercial **e** estudo de caso em cursos de Game Design e desenvolvimento de jogos.
 
@@ -12,6 +12,7 @@
 | 0.2 | 1. **IDs de regra** (`R-XXX-nn`) para rastrear regra → teste → código. 2. **Forma canônica em inteiros** de todas as fórmulas (Seção 8). 3. Ambiguidades resolvidas como **proposta** ou abertas como **decisão pendente** (`D-nn`). 4. Problemas encontrados na simulação marcados com **⚠ REPROVADO NA SIMULAÇÃO** (detalhes nas anotações da revisão, no [log da sessão 2026-12-11-01](../sessoes/2026-12-11-01-fundacao-do-jogo.md)). 5. Novas seções: 8.6 (metas de balanceamento), 9 (segurança social e lojas), 10 (sistemas a especificar), 11 (decisões pendentes). **Nenhuma regra de design do autor foi removida.** As regras reprovadas continuam no texto, marcadas, até a decisão do autor. |
 | 0.3 | Decisões do autor sobre as pendências da v0.2, com a análise em [`PENDENCIAS.md`](PENDENCIAS.md) e as respostas no [log da sessão 2026-12-11-03](../sessoes/2026-12-11-03-pendencias-do-gdd.md): metas da 8.6 com valores; velhice normalizada e risco crescente (D-01); atributo como bônus sobre uma base por nível (D-02); Sorte em `1/2^d` (META-04); D-04 a D-16 decididas (a D-13 provisoriamente). Regras substituídas: R-FAM-04, R-FAM-09, R-SYNC-03, R-SOR-01, R-SOR-04 e as fórmulas 8.1 a 8.3. Nova pendência: D-17 (regras da fusão de diários). |
 | 0.4 | D-17 decidida pelo autor (análise em [`PENDENCIAS.md`](PENDENCIAS.md), Seção 18; respostas no [log da sessão 2026-12-11-04](../sessoes/2026-12-11-04-fusao-de-diarios.md)): R-SYNC-03 reescrita com o limite de 2 janelas; R-SYNC-05 com o teto da conta inteira; novas R-SYNC-08 (ordem de chegada), R-SYNC-09 (personagem em dois aparelhos) e R-SYNC-10 (custódia por janela). Observação de lore: raças iguais na longevidade. |
+| 0.5 | D-18 decidida pelo autor (análise em [`PENDENCIAS.md`](PENDENCIAS.md), Seção 19; respostas no [log da sessão 2026-12-13-01](../sessoes/2026-12-13-01-sem-casamento.md)): **saem o casamento e todo o sistema de família**. Regras retiradas: R-FAM-01, R-FAM-02, R-FAM-05 a R-FAM-08 e R-GEN-01 a R-GEN-07. Ficam a maioridade, a velhice e a morte natural (R-FAM-03, R-FAM-04, R-FAM-09 e R-FAM-10, com os mesmos IDs). Todo personagem é originário e começa com Sorte 100‰. Ajustadas: R-ACC-02, R-CHR-01, R-DET-03, R-SOR-03, R-SOC-01 a R-SOC-04, META-04, META-06 e a Seção 8.8; META-07 retirada. A D-08 deixa de valer. |
 
 ### Convenções deste documento
 
@@ -38,7 +39,6 @@
   * validar o histórico;
   * resolver subidas de nível;
   * abrir o Baú de Sincronização;
-  * casar personagens com outros jogadores;
   * consultar rankings;
   * negociar no mercado.
 * **Público e classificação indicativa:** **18+ no lançamento, em caráter provisório** (`D-13`). A decisão final espera a leitura da Lei 15.211/2025 e do guia da classificação indicativa com fontes conferidas, porque afeta as obrigações do ECA Digital (Seção 9).
@@ -70,7 +70,6 @@
 * **R-DET-03 — RNG só no servidor online.** Só usam sorteio:
   * os atributos de nascimento;
   * os ganhos de Level Up e a evolução da Sorte;
-  * a herança genética;
   * o teste de morte por velhice;
   * a individualização de drops;
   * os variantes de elite em encontros iniciados online.
@@ -96,33 +95,23 @@
 
 ---
 
-## 3. Personagens, conta e sistema de família
+## 3. Personagens, conta e ciclo de vida
 
 ### 3.1 Conta, nascimento e profissão
 
 * **R-ACC-01 — Limite da conta:** até **9 personagens** simultâneos (até 3 parties de 3).
-* **R-ACC-02 — Personagens originários:** *(decisão v0.3, `D-12`)* a conta cria personagens de raça originária **livremente, enquanto houver vaga** (R-ACC-01). Originários começam com Sorte 100‰ (R-SOR-03).
-  * **Consequência aceita:** casamento e herança valem pelo que trazem (genética mista, Sorte herdada de 200‰ a 300‰ em média, segundo o lab), não pela falta de alternativa.
-* **R-CHR-01 — Sexos:** masculino e feminino.
+* **R-ACC-02 — Personagens originários:** *(decisão v0.3, `D-12`; única origem na v0.5, `D-18`)* a conta cria personagens de raça originária **livremente, enquanto houver vaga** (R-ACC-01). Desde a v0.5, é o único jeito de ter um personagem: não há filhos. Todo personagem começa com Sorte 100‰ (R-SOR-03).
+  * *(v0.3: a consequência aceita era que casamento e herança valessem pelo que traziam. Saiu com a família, na v0.5.)*
+* **R-CHR-01 — Sexos:** masculino e feminino. *(v0.5: só aparência; nenhuma regra depende do sexo.)*
 * **R-CHR-02 — Profissão permanente:** escolhida no Nível 1 e imutável por toda a vida.
 * **R-CHR-03 — Sorteio de nascimento com piso 1:** cada um dos 8 atributos visíveis recebe um sorteio uniforme em `[1, teto]`. Teto `1` gera sempre `1`; teto `2` gera `1` ou `2`; teto `3` gera `1`, `2` ou `3`.
 
-### 3.2 Casamento, fertilidade, velhice e morte natural
+### 3.2 Maioridade, velhice e morte natural
 
-* **R-FAM-01 — Casamento entre contas diferentes,** entre personagens de sexos opostos, sempre online. Proibido entre personagens da mesma conta.
-* **R-FAM-02 — Regras sociais do casamento** *(decisão v0.3, `D-08`)*:
-  * **monogamia:** um cônjuge vivo por vez;
-  * **divórcio:** permitido; depois dele, cada personagem espera 7 dias reais para casar de novo; os filhos não mudam de conta;
-  * **viuvez:** libera novo casamento na hora;
-  * **pedido e aceite:** online, com aceitar, recusar e bloquear (R-SOC-02); o pedido expira em 7 dias;
-  * **antiabuso:** os dois personagens no Nível 10 ou mais, as duas contas com 7 dias ou mais e no máximo um casamento ativo entre o mesmo par de contas.
-* **R-FAM-03 — Maioridade no Nível 10:** habilita parties e abre a janela reprodutiva.
+> **v0.5 — sem casamento e sem família (`D-18`).** Saíram o casamento, as cotas de filho, a genética mista e a herança de Sorte. As regras retiradas não voltam e os IDs delas não se reusam: R-FAM-01 (casamento entre contas), R-FAM-02 (regras sociais do casamento, `D-08`), R-FAM-05 (cotas de filho), R-FAM-06 (requisitos para gerar filho), R-FAM-07 (guarda), R-FAM-08 (fim da fertilidade) e R-GEN-01 a R-GEN-07 (antiga Seção 3.3). O texto delas está na v0.4, no histórico do git. As regras que ficaram mantêm o prefixo `R-FAM`, para que testes e código continuem rastreáveis.
+
+* **R-FAM-03 — Maioridade no Nível 10:** habilita parties (R-PTY-02) e fixa o marco da velhice (R-FAM-04). *(v0.4: abria também a janela reprodutiva.)*
 * **R-FAM-04 — Marco da velhice** *(substituída na v0.3, `D-01`)*: ao resolver o Nível 10, fixa-se `Nível_Velhice = 30 + (VIT_nível10 × 5) / teto_VIT`, em divisão inteira. O marco vai de 32 a 80 em qualquer raça. *(v0.2: `VIT_nível10 × 10`, reprovada na simulação.)*
-* **R-FAM-05 — Cotas de filho:** a partir do Nível 10 e **estritamente antes** do `Nível_Velhice`, o personagem ganha **1 cota a cada 5 níveis** (10, 15, 20…), com **no máximo 3 cotas acumuladas**.
-  * **Caso de borda (resolvido):** como o marco é no mínimo 32, todo personagem ganha as cotas dos níveis 10, 15, 20, 25 e 30. A `D-09` deixou de existir com a nova R-FAM-04.
-* **R-FAM-06 — Requisitos para gerar filho:** ambos os pais vivos, férteis, com ≥ 1 cota cada e **≥ 1 slot livre em cada conta** (o sexo é sorteado na geração).
-* **R-FAM-07 — Guarda:** filhas vão para a conta da mãe; filhos, para a conta do pai.
-* **R-FAM-08 — Fim da fertilidade:** ao atingir o `Nível_Velhice`, as cotas não usadas são zeradas.
 * **R-FAM-09 — Morte por velhice** *(substituída na v0.3, `D-01`)*: no `n`-ésimo Level Up **acima** do `Nível_Velhice` (`n = 1, 2, 3…`), testa-se a morte com `P_morte‰ = mini(1000, 100 × n)`: 10%, 20%, 30%… e morte certa no 10º. *(v0.2: `máx(0, 1000 − 10 × VIT)`, que gerava imortais.)*
 * **R-FAM-10 — Efeitos da morte:** os equipamentos voltam ao inventário da conta e o slot é liberado.
 
@@ -138,23 +127,7 @@
 > * **Prova da META-02:** com `n = 10`, `P_morte‰ = 1000`; ninguém passa do 10º Level Up de velhice.
 > * **Velhice esperada:** soma das chances de sobreviver a cada Level Up, `1 + 0,9 + 0,9×0,8 + … ≈ 3,66`. A conta cabe no quadro e bate com o lab.
 > * As opções descartadas e os números delas estão em [`PENDENCIAS.md`](PENDENCIAS.md), Seção 2.
-
-### 3.3 Genética mista, aparência e herança de Sorte
-
-* **R-GEN-01 — Mesma genética:** se os tetos dos 8 atributos forem idênticos nos dois pais, o filho os herda.
-* **R-GEN-02 — Atributo ápice:** com genéticas distintas, sorteia-se (50/50) qual genitor transmite o atributo de teto `3`.
-* **R-GEN-03 — Aparência:** o filho herda o sprite racial do genitor que transmitiu o ápice. Se os dois pais têm o **mesmo atributo ápice** mas sprites diferentes, o sorteio da R-GEN-02 define o sprite mesmo assim *(esclarecimento v0.2)*.
-* **R-GEN-04 — Tetos comuns:** atributos em que os pais têm o mesmo teto (`2`/`2` ou `1`/`1`) não mudam.
-* **R-GEN-05 — Divergentes restantes** *(algoritmo especificado na v0.2, como proposta)*:
-  1. Seja `c₂` o número de tetos 2 já fixados e `c₁` o de tetos 1.
-  2. Distribuem-se `(4 − c₂)` tetos 2 e `(3 − c₁)` tetos 1 entre os atributos divergentes restantes.
-  3. A distribuição é escolhida **uniformemente entre todas as distribuições válidas**, com o RNG do servidor.
-  * **Viabilidade garantida:** cada pai tem só quatro tetos 2 e três tetos 1, então `c₂ ≤ 4` e `c₁ ≤ 3`, e o número de vagas restantes é exatamente `(4 − c₂) + (3 − c₁)`. O resultado sempre tem **um 3, quatro 2 e três 1 (soma 14)**.
-* **R-GEN-06 — Nascimento:** os valores de Nível 1 são sorteados conforme a R-CHR-03.
-* **R-GEN-07 — Herança de Sorte:**
-  * forma legível: `Sorte_filho = máx(0.10, floor₀.₁((Sorte_pai + Sorte_mãe) / 4))`;
-  * forma canônica (milésimos): `Sorte_filho = máx(100, ((S_pai + S_mãe) / 4) / 100 × 100)`, com divisões inteiras.
-  * Exemplo: pais com 800 e 800 geram um filho com 400.
+> * *(v0.5: as colunas de cotas ficam como registro da análise; as cotas saíram com a família, `D-18`.)*
 
 ---
 
@@ -190,7 +163,7 @@
 | **Fluvianos** | 1 | 2 | 2 | 1 | 2 | **3** | 2 | 1 | 14 |
 
 * **Verificado:** todas as raças têm um teto 3, quatro tetos 2 e três tetos 1.
-* **Observação de lore** *(decidida na v0.4)*: as quatro raças vivem em média o mesmo (marco de 56 a 57, R-FAM-04). Nenhuma raça é longeva: o lore acompanha a regra, como pede a META-07.
+* **Observação de lore** *(decidida na v0.4)*: as quatro raças vivem em média o mesmo (marco de 56 a 57, R-FAM-04). Nenhuma raça é longeva: o lore acompanha a regra (R-FAM-04).
 
 ---
 
@@ -245,7 +218,7 @@
 
 * **R-SOR-01 — Sigilo** *(substituída na v0.3, `D-07`)*: o **valor exato** da Sorte nunca sai do servidor. O cliente recebe só a **faixa**: comum (100‰–300‰), afortunado (400‰–600‰) ou abençoado (700‰–900‰), mostrada como aura e anunciada quando muda.
 * **R-SOR-02 — Teste universal:** um evento ocorre se `(1000 − P‰) ≤ Sorte‰`. Ver a Seção 8.0 sobre por que isso precisa ser inteiro.
-* **R-SOR-03 — Valores:** a Sorte vai de 100‰ a 900‰, em passos de 100‰. Personagens originários começam com 100‰; filhos seguem a R-GEN-07.
+* **R-SOR-03 — Valores:** a Sorte vai de 100‰ a 900‰, em passos de 100‰. Todo personagem começa com 100‰ *(v0.5: não há mais herança, `D-18`)*.
 * **R-SOR-04 — Evolução** *(substituída na v0.3)*: a cada Level Up resolvido, o servidor sorteia se a Sorte sobe 100‰. No degrau `d` (100‰ é o degrau 1, 800‰ é o 8), a chance é `1/2^d` (tabela 8.4). A transição de 800‰ para 900‰ tem probabilidade 1/256.
 * **Por que faixas e não avisos a cada subida (`D-07`):** cada subida vale +100‰; contando os avisos, o jogador descobriria o valor exato. O sigilo da Sorte é de design, não de segurança (ver a nota de projeto no início).
 * **Exemplo didático:**
@@ -342,8 +315,8 @@ Dano      = maxi(1, (PoderBase * ATQ_ef) / (ATQ_ef + RES_ef))   // multiplica AN
 | **800 → 900** | **8** | **1/256** | **256** |
 
 * **Total esperado de 100‰ a 900‰:** 510 Level Ups (v0.2: ~1.364), muito além de uma vida de ~60 níveis: a Sorte 900‰ é **lendária**.
-* **Chance exata** (programação dinâmica no lab, sem ponto flutuante): começando em 100‰, depois de 60 Level Ups, 93,75% passam de 500‰, 1,68% chegam a 800‰ e 0,07% a 900‰. Nas dinastias simuladas, de 0% a 0,25% chegam a 900‰ por geração.
-* **Herança (R-GEN-07):** os filhos começam com 200‰ a 300‰ em média, e as dinastias chegam ao equilíbrio em duas gerações; o pareamento "o melhor com o melhor" quase não muda o resultado, porque a divisão por 4 corta pela metade a Sorte somada dos pais.
+* **Chance exata** (programação dinâmica no lab, sem ponto flutuante): começando em 100‰, depois de 60 Level Ups, 93,75% passam de 500‰, 1,68% chegam a 800‰ e 0,07% a 900‰.
+* **Sem herança (v0.5):** como todo personagem começa em 100‰, vale sempre a primeira geração das dinastias do lab: Sorte final média de 565‰ e 0,10% chegando a 900‰. Com herança, os filhos começavam com 200‰ a 300‰ e terminavam perto de 577‰, então a perda é pequena. *(v0.4: R-GEN-07, `Sorte_filho = máx(100, ((S_pai + S_mãe) / 4) / 100 × 100)`.)*
 
 ### 8.5 Ponderação da Maestria no Level Up
 
@@ -367,10 +340,10 @@ P(k) = W[k] / soma(W)       (sorteio inteiro: rand_int(0, soma(W)-1) contra os p
 | META-01 | Velhice média de **3 a 6 níveis**, máximo de 10, para todas as raças, com diferença entre raças ≤ 20% | ❌ 1,4 contra ∞ | ✅ 3,63 a 3,70, máx. 10 |
 | META-02 | **0% de imortais**, garantido por construção | ❌ até 100% | ✅ prova: `P_morte‰(10) = 1000` |
 | META-03 | De **4 a 8 ações** do atacante, contando as esquivas, contra alvo de mesmo nível, em qualquer nível | ❌ 10 → 757 ações | ✅ 5,0 a 8,5 |
-| META-04 | Sorte 900‰ **lendária: cerca de 0,1%** dos personagens mortais | ❌ ~0,005% | ✅ 0% a 0,25% por geração |
+| META-04 | Sorte 900‰ **lendária: cerca de 0,1%** dos personagens mortais | ❌ ~0,005% | ✅ 0% a 0,25% por geração; v0.5, sem herança: 0,07% a 0,10% |
 | META-05 | Diferença de vitória entre raças ≤ **10 p.p.** em lutas simuladas | Não medido (lab: 39 p.p.) | ❌ 20 a 41 p.p.; medir de novo depois das habilidades |
-| META-06 | **Uma geração a cada 4 a 6 meses** de jogo diário (D-15, Seção 8.8) | Não definido | ✅ ~5,5 meses no MOCK |
-| META-07 | Cotas de filho médias por raça com diferença ≤ **20%** *(nova na v0.3)* | ❌ 8,98 contra 19,11 | ✅ 9,44 contra 9,50 |
+| META-06 | **Uma vida de 4 a 6 meses** de jogo diário (D-15, Seção 8.8) *(v0.4: "uma geração")* | Não definido | ✅ ~5,5 meses no MOCK |
+| ~~META-07~~ | ~~Cotas de filho médias por raça com diferença ≤ 20%~~ *(retirada na v0.5 com as cotas, `D-18`)* | ❌ 8,98 contra 19,11 | ✅ 9,44 contra 9,50 |
 
 ### 8.7 Chance de drop individual (NOVO v0.3, `D-06`)
 
@@ -387,7 +360,7 @@ senão:               chance‰ = ((P_max - limiar + 1) * 1000) / (P_max - P_min
 * **Dois botões para o designer:** a Sorte mínima que vê o item (`1000 − P_max`) e a chance com Sorte 900‰. Deles saem `P_min` e `P_max`.
 * **R-MON-06 — Validação** *(nova na v0.3)*: o carregador de configuração **recusa** item com `P_max < 100` (nem a Sorte 900‰ o alcança) e **avisa** quando `P_max < 400` (só a Sorte 600‰ ou mais o vê).
 
-### 8.8 Curva de XP e ritmo das gerações (NOVO v0.3, `D-15`)
+### 8.8 Curva de XP e ritmo da vida (NOVO v0.3, `D-15`)
 
 A morte se testa por Level Up, então **o nível é o relógio da vida**: a curva de XP decide quanto tempo real um personagem vive.
 
@@ -395,9 +368,9 @@ A morte se testa por Level Up, então **o nível é o relógio da vida**: a curv
 XP_para_subir(n) = 100 * mini(n, 10)      // cresce até a maioridade e depois fica constante
 ```
 
-* **Por que constante:** com uma curva exponencial, os velhos quase não sobem de nível e, na prática, não morrem; com uma linear, a velhice dura meses. Constante, a velhice e as gerações andam num ritmo previsível.
+* **Por que constante:** com uma curva exponencial, os velhos quase não sobem de nível e, na prática, não morrem; com uma linear, a velhice dura meses. Constante, a velhice anda num ritmo previsível.
 * **Sessão típica:** uma volta de 5 minutos (3 a 5 lutas e abrir o Baú); uso diário de 15 a 20 minutos.
-* **Conta MOCK:** 5 lutas por volta, 3 voltas por dia, 20 XP por vitória dão 300 XP por dia. Depois do Nível 10, cada nível custa 1.000 XP, ou 3,3 dias. Uma vida de ~60 níveis tem ~50 níveis depois da maioridade: ~167 dias, ou ~5,5 meses por geração.
+* **Conta MOCK:** 5 lutas por volta, 3 voltas por dia, 20 XP por vitória dão 300 XP por dia. Depois do Nível 10, cada nível custa 1.000 XP, ou 3,3 dias. Uma vida de ~60 níveis tem ~50 níveis depois da maioridade: ~167 dias, ou ~5,5 meses por vida.
 * **Teto da R-SYNC-05:** quem joga sem parar faz 1.200 XP por hora; o teto é o dobro disso, 2.400 XP por hora real.
 
 ---
@@ -406,13 +379,10 @@ XP_para_subir(n) = 100 * mini(n, 10)      // cresce até a maioridade e depois f
 
 Os pontos abaixo são exigências de loja ou de lei. A conformidade final depende de orientação jurídica.
 
-* **R-SOC-01 — Conteúdo de usuário.** Nomes de personagem, anúncios do mercado, pedidos de casamento e rankings exigem: filtro de termos ofensivos, **denúncia**, **bloqueio** de usuário, contato publicado e resposta a denúncias (Apple 1.2; Marco Legal dos Games e ECA Digital também exigem canal de denúncias).
-* **R-SOC-02 — Bloqueio impede casamento.** Um jogador bloqueado não pode enviar pedidos de casamento nem ver anúncios de quem o bloqueou.
-* **R-SOC-03 — Exclusão de conta dentro do app** (Apple 5.1.1(v); LGPD). Proposta para a genealogia:
-  * os personagens da conta excluída são removidos;
-  * nas fichas de cônjuges e descendentes de outras contas, o genitor vira **"Ancestral Desconhecido"** (dados pessoais anonimizados);
-  * os descendentes permanecem.
-* **R-SOC-04 — Sem venda de aleatoriedade.** É proibido vender, por dinheiro real ou por moeda comprada, Baús, Sorte, rerrolagens de drop, de atributos ou de genética, ou qualquer chance. Isso evita o enquadramento como caixa de recompensa (ECA Digital, Lei 15.211/2025).
+* **R-SOC-01 — Conteúdo de usuário.** Nomes de personagem, anúncios do mercado e rankings exigem: filtro de termos ofensivos, **denúncia**, **bloqueio** de usuário, contato publicado e resposta a denúncias (Apple 1.2; Marco Legal dos Games e ECA Digital também exigem canal de denúncias).
+* **R-SOC-02 — Bloqueio no mercado.** Um jogador bloqueado não vê os anúncios de quem o bloqueou. *(v0.4: impedia também os pedidos de casamento, que saíram na v0.5.)*
+* **R-SOC-03 — Exclusão de conta dentro do app** (Apple 5.1.1(v); LGPD): os personagens da conta excluída são removidos. *(v0.4: tinha também a anonimização da genealogia entre contas, que saiu com a família na v0.5.)*
+* **R-SOC-04 — Sem venda de aleatoriedade.** É proibido vender, por dinheiro real ou por moeda comprada, Baús, Sorte, rerrolagens de drop ou de atributos, ou qualquer chance. Isso evita o enquadramento como caixa de recompensa (ECA Digital, Lei 15.211/2025).
 * **R-SOC-05 — Chat:** fora do escopo do lançamento. Se for adicionado, precisa seguir as restrições do ECA Digital para menores.
 * **R-SOC-06 — Privacidade:** minimização de dados, política de privacidade e base legal para a telemetria (LGPD).
 
@@ -446,16 +416,17 @@ As decisões da v0.3 foram tomadas pelo autor na sessão 2026-12-11-03 (resposta
 | D-05 | Maestria evolui offline? | ✅ treino pendente, resolvido na sincronização — R-PRF-04 |
 | D-06 | Distribuição `F_item` e itens inalcançáveis | ✅ intervalo uniforme e validação — 8.7, R-MON-06 |
 | D-07 | Pistas qualitativas da Sorte | ✅ três faixas visíveis — R-SOR-01 |
-| D-08 | Regras sociais do casamento | ✅ R-FAM-02 |
+| D-08 | Regras sociais do casamento | ❌ sem efeito desde a v0.5: o casamento saiu (`D-18`) |
 | D-09 | Cota do nível 10 quando `VIT₁₀ = 1` | ✅ deixou de existir com a nova R-FAM-04 |
 | D-10 | Janela única por conta ou fusão de diários | ✅ fusão de diários — R-SYNC-03; regras em D-17 |
 | D-11 | XP excedente após morte retroativa | ✅ perde-se, com explicação na tela — R-LVL-03 |
-| D-12 | Criação de personagens originários | ✅ livre enquanto houver vaga — R-ACC-02 |
+| D-12 | Criação de personagens originários | ✅ livre enquanto houver vaga — R-ACC-02; única origem desde a v0.5 |
 | D-13 | Público-alvo e classificação indicativa | ⏳ 18+ provisório; falta a leitura jurídica com fontes conferidas |
 | D-14 | Licença de assets, nome e marca | ✅ CC BY-NC 4.0 ([ADR 0022](../adr/0022-assets-nome-e-marca-sob-cc-by-nc-4-0.md)) |
 | D-15 | Duração de sessão típica | ✅ volta de 5 min, XP constante após o Nível 10 — 8.8 |
 | D-16 | Modelo de monetização | ✅ gratuito, cosméticos de compra direta e pacote de apoiador |
 | D-17 | Regras da fusão de diários | ✅ ordem de chegada, soma do que comuta, custódia por janela, 2 janelas e teto da conta — R-SYNC-03, R-SYNC-05, R-SYNC-08 a R-SYNC-10 (v0.4) |
+| D-18 | Casamento e sistema de família | ✅ retirados por inteiro: ficam maioridade, velhice e morte natural; todo personagem é originário (v0.5) |
 
 *(D-03 não é usada: foi fundida à D-01.)*
 

@@ -241,6 +241,8 @@ senão:              chance‰ = ((P_max - limiar + 1) * 1000) / (P_max - P_min 
 
 ## 8. D-08 — Regras sociais do casamento
 
+> **Sem efeito desde a v0.5:** o casamento saiu do jogo com a família inteira (D-18, Seção 19).
+
 | Ponto | Recomendação | Porquê |
 |---|---|---|
 | Monogamia | Um cônjuge vivo por vez | No banco, um índice único parcial (`WHERE ended_at IS NULL`) garante a regra |
@@ -288,6 +290,9 @@ senão:              chance‰ = ((P_max - limiar + 1) * 1000) / (P_max - P_min 
 
 ## 12. D-12 — Criação de personagens originários
 
+> **v0.5:** sem família (D-18, Seção 19), a criação livre passou a ser a única origem de
+> personagens. O problema abaixo, a herança perder valor, deixou de existir.
+
 **Problema.** Se a criação for livre, casamento e herança perdem valor. Se for única, uma conta
 cujos personagens morrem sem filhos fica travada.
 
@@ -305,6 +310,9 @@ cujos personagens morrem sem filhos fica travada.
 ---
 
 ## 13. D-13 — Público e classificação indicativa
+
+> **v0.5:** os pedidos de casamento entre desconhecidos saíram (D-18, Seção 19). O mercado e os
+> rankings continuam, e a leitura jurídica continua pendente.
 
 **Problema.** O jogo tem mercado entre jogadores, pedidos de casamento entre desconhecidos e
 rankings. Para menores, isso pede obrigações maiores (Seção 9). O estilo visual (cores vibrantes,
@@ -474,3 +482,54 @@ conta**. Com isso, um lote só é recusado por fraude (R-SYNC-07), nunca por con
 **Decisão do autor:** as quatro recomendações, sem mudança (respostas no log da sessão
 2026-12-11-04). Entraram no GDD v0.4 como R-SYNC-03, R-SYNC-05 e R-SYNC-08 a R-SYNC-10, e no guia
 de arquitetura v0.4 (fluxo de sincronização e modelo de dados).
+
+---
+
+## 19. D-18 — Retirada do casamento e do sistema de família
+
+> Decidida na sessão [2026-12-13-01](../sessoes/2026-12-13-01-sem-casamento.md), a pedido do autor:
+> "vamos tirar a parte de casamento do jogo, pode trazer alguns problemas".
+
+**Problema.** O casamento entre contas (R-FAM-01 e R-FAM-02) era o único jeito de gerar filhos.
+Dele dependiam as cotas de filho (R-FAM-05 a R-FAM-08), a genética mista e a herança de Sorte
+(R-GEN-01 a R-GEN-07), a META-07 e a anonimização da genealogia (R-SOC-03). Tirar o casamento
+obriga a dizer o que acontece com o resto.
+
+| Opção | Prós | Contras |
+|---|---|---|
+| (a) Herança dentro da própria conta — era a recomendada | Sai todo o contato entre jogadores (pedido, aceite, divórcio, antiabuso, R-SOC-02); ficam a genética mista, a Sorte herdada e as metas, com os números do lab quase iguais | Continua havendo pares que geram filhos; a guarda (R-FAM-07) deixa de existir |
+| (b) Herdeiro de um só personagem | Sem pares e sem sexo na regra | Sai a genética mista; a herança de Sorte pede fórmula nova e o lab precisa medir de novo |
+| **(c) Tirar a família inteira — escolhida pelo autor** | A regra mais curta; nenhum contato entre jogadores fora do mercado; menos código (sem o pacote `genetics/` e sem as tabelas `lineage` e `marriages`) | O jogo perde as dinastias; todo personagem é originário |
+
+### Cálculo: o que muda na Sorte
+
+Sem herança, todo personagem começa em 100‰ e vive como a primeira geração das dinastias do lab
+(tabela `1/2^d`, pareamento aleatório, em
+[`simulacao/decisoes_resultados.txt`](simulacao/decisoes_resultados.txt)):
+
+| | Sorte inicial média | Sorte final média | Chega a 900‰ |
+|---|---|---|---|
+| Com herança (gerações 2 a 6) | 243‰ a 253‰ | 575‰ a 581‰ | 0% a 0,15% |
+| **Sem herança (geração 1)** | **100‰** | **565‰** | **0,10%** |
+
+A programação dinâmica dá 0,07% em 60 Level Ups a partir de 100‰ (GDD, Seção 8.4). A META-04
+(cerca de 0,1%) continua cumprida, e a perda média de Sorte é pequena, porque a herança dividia
+por 4 a soma dos pais.
+
+### O que fica e o que sai
+
+- **Fica:** maioridade no Nível 10 (R-FAM-03), marco da velhice (R-FAM-04), morte por velhice
+  (R-FAM-09) e efeitos da morte (R-FAM-10), com os mesmos IDs; a META-01 e a META-02; a criação
+  livre de originários (R-ACC-02, D-12), agora a única origem de personagens.
+- **Sai:** R-FAM-01, R-FAM-02, R-FAM-05 a R-FAM-08, R-GEN-01 a R-GEN-07 e a META-07. Os IDs não se
+  reusam. A D-08 perde o efeito.
+- **Muda:** a META-06 passa a medir uma vida (4 a 6 meses), não uma geração; a R-SOC-02 vale só
+  para o mercado; a R-SOC-03 só remove os personagens da conta excluída.
+- **Não muda:** as ADRs 0018 e 0021 citam o casamento no contexto, mas as decisões delas
+  continuam de pé pelo mercado (transação entre duas contas) e pelas chamadas online do Baú.
+  ADR aceita não se edita; o porquê fica registrado aqui e no log da sessão.
+- **O laboratório** [`decisoes_lab.py`](simulacao/decisoes_lab.py) continua medindo cotas e
+  dinastias: é o registro da análise da v0.3, e os números da geração 1 servem à v0.5.
+
+**Decisão do autor:** opção (c), "Tirar a família inteira". Entrou no GDD v0.5 e no guia de
+arquitetura v0.5.

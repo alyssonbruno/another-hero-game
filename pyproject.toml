@@ -12,9 +12,9 @@ dependencies = [
     # Lê o Markdown em tokens para a geração de PDF (skill gerar-pdf).
     "markdown-it-py>=3,<5",
     # Lê PDF: texto por página, metadados e páginas (skill ler-pdf).
-    "pypdf>=7.3.1,<8",
+    "pypdf>=7.4.0,<8",
     # Lê o cabeçalho YAML das skills nas verificações.
-    "pyyaml>=6,<7",
+    "pyyaml>=6.0.5,<7",
     # Gera PDF sem programa externo (skill gerar-pdf).
     "reportlab>=4.4,<6",
 ]
@@ -23,9 +23,9 @@ dependencies = [
 # Instalado por padrão pelo `uv sync`.
 dev = [
     # Formatação e lint do GDScript do cliente (gdformat, gdlint): ADR 0014 e ADR 0015.
-    "gdtoolkit>=4.5,<5",
+    "gdtoolkit>=4.8.0,<5",
     "pytest>=8,<10",
-    "ruff>=0.9",
+    "ruff>=0.17.7",
 ]
 # Opcional: `uv sync --group tabelas`. Extrai tabelas de PDF (skill ler-pdf).
 tabelas = [
